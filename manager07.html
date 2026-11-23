@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>教學與時間管理｜班級經營第七章</title>
+  <style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+h1,h2,p,ol,ul,blockquote,figure{margin:0}
+button{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+a{color:inherit}
+:focus-visible{outline:3px solid #1d6257;outline-offset:4px}
+.skip{position:fixed;z-index:5;top:10px;left:10px;transform:translateY(-250%);padding:12px;background:#fff}
+.skip:focus{transform:none}
+
+</style>
+  <style>
+:root{--paper:#f7f4ed;--ink:#202925;--muted:#4d5b54;--accent:#215b4b;--fine:#d1d7cb;--soft:#e8ede3;--deep:#18382f;--white:#fffdf3;--display:"Noto Serif TC","Noto Serif CJK TC","Songti TC","PMingLiU",serif;--body:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;--meta:clamp(.78rem,.68rem + .35vw,.97rem);--copy:clamp(1.08rem,.62rem + 1.35vw,1.9rem);--small:clamp(.94rem,.75rem + .68vw,1.45rem);--title:clamp(1.95rem,1.02rem + 3.12vw,4.25rem);--hero:clamp(2.75rem,1.25rem + 5.9vw,7rem);--gutter:clamp(19px,5.9vw,102px)}
+body{font-family:var(--body);color:var(--ink);background:var(--paper)}
+.player{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
+.top,.control-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px var(--gutter)}
+.top{min-height:60px;border-bottom:1px solid var(--fine)}
+.brand,.section-tag{color:var(--accent);font-size:var(--meta);font-weight:750;letter-spacing:.1em}
+.brand span{padding:0 .34em;color:var(--muted)}
+.tools,nav{display:flex;align-items:center;gap:6px}
+button{background:transparent;border:1px solid transparent;border-radius:4px;min-width:44px;min-height:44px;color:var(--ink);font-size:var(--meta);font-weight:700;padding:0 11px}
+button:not(:disabled):hover{background:var(--soft);border-color:var(--fine)}
+button:disabled{opacity:.35}
+.slide{flex:1;display:flex;outline:none}
+.sheet{width:100%;max-width:1600px;margin:auto;padding:clamp(25px,5.8vh,64px) var(--gutter);display:grid;gap:clamp(13px,2.4vh,27px)}
+.section-tag{display:flex;gap:.65em;align-items:center}
+.section-tag .index{font-variant-numeric:tabular-nums}
+h1{font:750 var(--title)/1.18 var(--display);letter-spacing:.012em;text-wrap:balance}
+.lead{font-size:var(--copy);line-height:1.45;color:var(--muted);max-width:37em;text-wrap:pretty}
+.body{font-size:var(--copy);line-height:1.5}
+.rows{display:grid;border-top:1px solid var(--fine)}
+.row{display:grid;grid-template-columns:minmax(8.7em,1fr) 2.55fr;gap:18px;padding:.56em 0;border-bottom:1px solid var(--fine)}
+.row strong,.comparison h2,.note strong{color:var(--accent)}
+.row span{min-width:0}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,26px)}
+.panel{border:1px solid var(--fine);padding:clamp(15px,2.3vw,29px);min-width:0}
+.panel:nth-child(2){background:var(--soft)}
+.panel h2{font-size:var(--small);margin-bottom:.5em}
+.panel p{line-height:1.53;text-wrap:pretty}
+.note{color:var(--muted);font-size:var(--small);line-height:1.5;max-width:56em;text-wrap:pretty}
+.quote{border-block:1px solid var(--fine);padding:.6em 0;font-size:calc(var(--copy)*1.16);line-height:1.48;color:var(--accent)}
+.sheet a{text-underline-offset:.22em}
+.sources{display:flex;flex-wrap:wrap;gap:.42em 1em;font-size:var(--meta);color:var(--muted);align-items:baseline}
+.sources a:hover{color:var(--accent)}
+.cover{background:var(--deep);color:var(--white)}
+.cover .sheet{grid-template-columns:1.47fr 1fr;gap:clamp(20px,5vw,78px);align-items:center}
+.cover h1{font-size:var(--hero);line-height:1.13;margin:.22em 0 .38em;text-wrap:initial}
+.cover .section-tag,.cover .sources,.cover .lead{color:#dce9d7}
+.cover .sources{margin-top:1.7em}
+.cover .sources a:hover{color:#fff}
+.dial{width:min(100%,410px,58vh);margin-inline:auto;display:block}
+.dial svg{display:block;width:100%;height:auto}
+.table-wrap{width:100%}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:var(--small);line-height:1.32}
+th,td{text-align:left;vertical-align:top;padding:.48em .54em;border-bottom:1px solid var(--fine)}
+thead{background:var(--soft);color:var(--accent)}
+td:first-child{font-weight:750}
+td:not(:first-child){font-variant-numeric:tabular-nums}
+.table-4 col:nth-child(1){width:21%}
+.table-4 col:nth-child(2),.table-4 col:nth-child(3){width:17%}
+.table-3 col:nth-child(1){width:24%}
+.table-3 col:nth-child(2){width:19%}
+.time-bars{display:grid;gap:.65em;font-size:var(--small)}
+.time-row{display:grid;grid-template-columns:minmax(9em,1fr) 3fr;gap:16px;align-items:center}
+.time-label{display:grid;gap:2px;color:var(--muted)}
+.time-label strong{color:var(--accent);font-size:var(--copy)}
+.time-channel{background:var(--soft);border:1px solid var(--fine)}
+.time-fill{width:var(--share);padding:.42em .65em;white-space:nowrap;font-weight:750;font-variant-numeric:tabular-nums}
+.tone-0{background:#215b4b;color:#fffdf3}.tone-1{background:#386957;color:#fffdf3}.tone-2{background:#a9c0aa;color:var(--ink)}.tone-3{background:#52745c;color:#fffdf3}.tone-4{background:#cbd8c4;color:var(--ink)}
+.time-axis{display:flex;gap:2px;font-size:var(--small);font-weight:750}
+.time-axis span{min-width:0;padding:.35em 0;text-align:center}
+.timeline-list{list-style:none;padding:0;font-size:var(--small);line-height:1.34;border-top:1px solid var(--fine)}
+.timeline-list li{display:grid;grid-template-columns:minmax(6em,1fr) 4em 3fr;column-gap:14px;padding:.43em 0;border-bottom:1px solid var(--fine)}
+.timeline-list b{color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet:has(.time-axis){gap:clamp(10px,1.85vh,18px);padding-block:clamp(22px,4.4vh,44px)}
+.note-line{border-top:1px solid var(--fine);padding-top:.52em}
+.control{border-top:1px solid var(--fine)}
+.track{height:3px;background:var(--fine)}
+#progress{height:100%;background:var(--accent)}
+.control-inner{min-height:55px}
+.keyboard,#count{font-size:var(--meta);color:var(--muted)}
+#count{display:inline-block;min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums}
+nav button{border-color:var(--fine);font-size:1.21rem;line-height:1}
+dialog{width:min(680px,calc(100% - 26px));max-height:85vh;max-height:85dvh;padding:0;border:1px solid var(--fine);border-radius:6px;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#101d17b3}
+.dialog-head{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--fine);z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 17px}
+.dialog-head h2{font-size:1.16rem;color:var(--accent)}
+#entries{padding:5px 17px 19px}
+#entries h3{font-size:var(--meta);color:var(--accent);margin:.9em 0 .22em}
+#entries button{display:flex;align-items:center;text-align:left;width:100%;gap:.8em}
+#entries button[aria-current="page"]{background:var(--soft);border-color:var(--fine)}
+.entry-num{font-variant-numeric:tabular-nums;color:var(--accent)}
+.presenting .top{position:absolute;z-index:2;top:5px;right:8px;padding:0;min-height:0;border:0}
+.presenting .top .brand,.presenting .top #outline,.presenting .keyboard{display:none}
+.presenting #projection{background:var(--paper);border-color:var(--fine)}
+.presenting .control-inner{justify-content:flex-end}
+.presenting .sheet{padding-top:max(46px,5.8vh)}
+@media(min-width:681px) and (hover:hover){
+  .presenting .control{position:absolute;z-index:2;bottom:4px;right:8px;border:0}
+  .presenting .control-inner{padding:0;background:var(--paper)}
+  .presenting .track{display:none}
+  .presenting .control:not(:hover):not(:focus-within),.presenting .top:not(:hover):not(:focus-within){opacity:0}
+}
+@media(max-width:680px){
+  .top{min-height:53px}.top,.control-inner{padding-inline:var(--gutter)}
+  .tools{gap:0}.tools button{padding:0 7px}.brand{letter-spacing:.025em}
+  .cover .sheet{grid-template-columns:1fr}.dial{width:min(49vw,185px)}
+  .row{grid-template-columns:1fr;gap:3px;padding:.52em 0}
+  .comparison{grid-template-columns:1fr}.panel h2{margin-bottom:.24em}
+  .time-row{grid-template-columns:1fr;gap:4px}.time-label{display:flex;align-items:baseline;gap:.75em}
+  .timeline-list li{grid-template-columns:minmax(4.2em,1fr) 2.8em 2fr;column-gap:6px}
+  table{font-size:var(--meta)}th,td{padding:.5em .28em}.table-4 col:nth-child(1){width:24%}.table-4 col:nth-child(2),.table-4 col:nth-child(3){width:17%}
+}
+@media(max-height:660px) and (min-width:681px){
+  :root{--title:clamp(1.9rem,4.7vh,3.25rem);--hero:clamp(2.75rem,9vh,5.5rem);--copy:clamp(1rem,3.65vh,1.6rem);--small:clamp(.85rem,2.8vh,1.28rem)}
+  .sheet{padding-block:18px;gap:13px}.top,.control-inner{min-height:49px;padding-block:2px}
+}
+
+</style>
+</head>
+<body>
+  <a class="skip" href="#slide">跳至投影片內容</a>
+  <div class="player" id="player">
+    <header class="top">
+      <span class="brand">班級經營 <span aria-hidden="true">/</span> 第七章</span>
+      <div class="tools">
+        <button id="outline" type="button">目錄</button>
+        <button id="projection" type="button" title="切換投影模式（F）" aria-pressed="false">投影模式</button>
+      </div>
+    </header>
+    <main id="slide" class="slide" tabindex="-1" aria-label="投影片"></main>
+    <footer class="control">
+      <div class="track"><div id="progress"></div></div>
+      <div class="control-inner">
+        <span class="keyboard">← → 翻頁</span>
+        <nav aria-label="翻頁">
+          <button id="prev" type="button" aria-label="上一頁" title="上一頁（←）">←</button>
+          <output id="count" aria-live="polite" aria-atomic="true">01 / 36</output>
+          <button id="next" type="button" aria-label="下一頁" title="下一頁（→）">→</button>
+        </nav>
+      </div>
+    </footer>
+    <dialog id="contents" aria-labelledby="contents-title">
+      <div class="dialog-head"><h2 id="contents-title">投影片目錄</h2><form method="dialog"><button autofocus aria-label="關閉目錄">關閉</button></form></div>
+      <div id="entries"></div>
+    </dialog>
+  </div>
+<script>
+const sections = ['開場與本章重點','教學時間與學生投入','開場、轉換與收尾','案例分析與時間取捨'];
+const sources = {
+  book: ['張民杰（2021）第四版書目與章名','https://www.edubook.com.tw/tw/book.aspx?no=2005&bno=8765'],
+  time: ['Oxford Handbook｜Opportunity to Learn','https://academic.oup.com/edited-volume/42044/chapter/355796084'],
+  routines: ['AERO｜Rules and routines','https://www.edresearch.edu.au/sites/default/files/2024-02/rules-and-routines-aa.pdf'],
+  transitions: ['AERO｜Classroom management handbook','https://www.edresearch.edu.au/sites/default/files/2024-01/classroom-management-handbook-final-aa.pdf'],
+  monitor: ['AERO｜Monitor progress','https://www.edresearch.edu.au/sites/default/files/2024-02/monitor-progress-aa.pdf']
+};
+const core = [
+  {s:0,title:'教學與時間管理',cover:true,lead:'一堂課的時間，怎麼留給學生學習？',source:'book'},
+  {s:0,title:'看一堂課，先看三件事',rows:[
+    ['開始','學生能不能在一開始就知道要做什麼？'],
+    ['轉換','聽講、個人練習和討論之間，有多少時間花在等待？'],
+    ['收尾','下課前，老師拿到了什麼學習證據？']
+  ]},
+  {s:1,title:'排了 45 分鐘，不等於學了 45 分鐘',rows:[
+    ['排定時間','課表或教學計畫撥給這堂課的時間。'],
+    ['教學時間','實際用於講解、示範、練習與回饋等教學活動的時間。'],
+    ['投入時間','某位學生實際在聽、讀、想、寫，或參與目標相關任務的時間。']
+  ],source:'time'},
+  {s:1,title:'同一段討論，學生的投入時間可能不同',lead:'假設全班安排了 10 分鐘找證據與討論。',compare:[
+    ['學生甲｜投入 9 分鐘','花 1 分鐘找講義，剩下 9 分鐘讀課文、找證據並和同伴討論。'],
+    ['學生乙｜投入 6 分鐘','前 4 分鐘還在等補充指令，接下來 6 分鐘才投入讀課文與討論。']
+  ],note:'這是概念示例，不是觀察數據，也不能單靠分鐘數判定誰學得比較好。'},
+  {s:1,title:'安靜不等於投入，忙碌也不等於理解',compare:[
+    ['看起來在做','學生安靜地抄下課文句子，卻還不能說出這句話支持哪一個觀點。'],
+    ['看得出理解','學生能指出相關句子，並說清楚它如何支持自己的觀點。']
+  ],note:'投入時間和學習表現要分開看。靜默閱讀、思考或用其他方式表達，也可能是投入。',source:'time'},
+  {s:1,title:'先減少等待，不要先刪思考時間',rows:[
+    ['可以簡化','找不到材料、重複問任務、等前一組完成才有事做。'],
+    ['應該保留','讀懂題意、個別思考、找證據，以及必要的提示與支持。'],
+    ['先觀察再判斷','同樣是停了兩分鐘，有人正在讀，有人不知道從哪裡開始。']
+  ]},
+  {s:2,title:'開場：先交代一個能立刻做的動作',rows:[
+    ['目標','把「今天上哪一課」改成「這節課結束時，你能做什麼」。'],
+    ['起始任務','材料放在固定位置，第一步寫在白板，學生可以先開始。'],
+    ['時間與產出','讓學生知道有多久，以及做完會留下什麼。']
+  ],source:'routines'},
+  {s:2,title:'開場示例：從「打開課本」到「圈出一句」',compare:[
+    ['只有準備指令','「把課本拿出來，翻到今天要上的地方。」'],
+    ['有明確的起始任務','「翻到講義第一段。先讀兩分鐘，圈出一句可能支持你想法的話。」']
+  ],note:'需要時可把段落範圍或起始步驟投影出來，讓學生不用只靠聽覺記住。'},
+  {s:2,title:'轉換：把下一個活動說成幾個動作',rows:[
+    ['和誰、在哪裡','說清楚是個人、同桌或前後四人；需要時示範座位怎麼調整。'],
+    ['第一步、做到什麼','例如先各自圈出一句，再輪流說明；完成時要留下指定產出。'],
+    ['何時開始、怎麼結束','說明開始訊號與用時。例行程序先示範、練習，再逐步簡化提醒。']
+  ],source:'transitions'},
+  {s:2,title:'轉換示例：不用搬椅子，也能開始討論',quote:'「前後四人一組，不用搬椅子。先用兩分鐘各自圈出一句證據；接著輪流說，最後寫下一項你們認為最有力的證據。看到計時開始就動手。」',note:'轉換期間先看誰還沒找到第一步，再給提示。不要把還在讀的學生和還不知道要做什麼的學生混為一談。'},
+  {s:2,title:'收尾：用小任務檢查原本的目標',rows:[
+    ['如果目標是運用證據','只問「懂了嗎？」或只聽一組報告，不足以看出每位學生會不會。'],
+    ['讓每位學生留下證據','一張短答、一道題或一句口頭解釋，都可以用來檢核。'],
+    ['讓結果影響下一步','多數學生如果只寫觀點、沒有引用證據，下次先示範怎麼找並引用。']
+  ],source:'monitor'},
+  {s:2,title:'收尾示例：兩句話就能看出學生會不會',quote:'「我的觀點是＿＿。課文中＿＿可以支持這個觀點，因為＿＿。」',rows:[
+    ['教師看兩件事','證據是否來自課文？證據與觀點之間的關聯是否說得通？'],
+    ['提供起步支持','可以提供句型、標出閱讀範圍或允許口述；仍使用同一組檢核重點。']
+  ]},
+  {s:3,title:'下課鐘響了，還有三組沒報告',lead:'自編案例｜國中社會課，45 分鐘',rows:[
+    ['學習目標','每位學生能用課文中的一項證據支持自己的觀點。'],
+    ['上課經過','教師點名、發講義、講解，再請學生分組。有人找組員，有人等老師來說明要寫什麼。'],
+    ['下課時','四組原本都要報告，最後只報了一組；原訂的個人結論也沒有寫。']
+  ]},
+  {s:3,title:'問題不只在最後 5 分鐘',table:{
+    head:['原本的流程','用時','現場發生的事'],
+    rows:[['行政與準備','8 分','點名、發講義及提醒帶課本。'],['教師講解','15 分','講解教材。'],['活動轉換','7 分','找組員、移動座位，部分學生仍在等指令。'],['小組討論','10 分','多數小組開始討論。'],['上臺報告','5 分','只完成一組；沒有個人結論。']]
+  },note:'共 45 分鐘。7 分鐘是案例中的轉換用時，不代表每個人都等待了 7 分鐘。'},
+  {s:3,title:'先找出學生卡在哪一步',rows:[
+    ['看到什麼？','部分學生在分組後仍在走動，或詢問「要寫什麼？」。'],
+    ['可能為什麼？','分組方式或產出交代得不夠清楚，也可能是部分學生還不懂題意。'],
+    ['先改哪一處？','固定分組方式、把第一步留在畫面上；若學生已知道要做什麼卻找不到證據，就改給閱讀提示。']
+  ]},
+  {s:3,title:'重排 45 分鐘：先留好最後 5 分鐘',table:{
+    head:['環節','重排','教師怎麼做'],
+    rows:[['開場','5 分','點名與材料發放，學生依白板提示啟動。'],['講解','10 分','教一個例子：怎麼用文本支持觀點。'],['活動轉換','3 分','固定分組，指令與產出寫在畫面上。'],['個人找證據＋討論','12 分','先自己找，再和同學比較理由。'],['分享與回饋','10 分','挑代表性答案，比較證據是否貼切。'],['個人收尾','5 分','每人留下一個觀點、一項證據與理由。']]
+  },note:'重排合計 45 分鐘。3 分鐘是設計值，不是對每一班的要求。'},
+  {s:3,title:'討論多花 5 分鐘，就減少上臺分享',table:{
+    head:['活動','原規畫','超時後','取捨理由'],
+    rows:[['找證據與討論','12 分','17 分','學生正在比較證據，這段仍與目標相關。'],['分享與回饋','10 分','5 分','選一個代表性例子，回饋最關鍵的地方。'],['個人收尾','5 分','5 分','每位學生仍有機會留下學習證據。']]
+  },note:'這三段前後都合計 27 分鐘，全堂仍為 45 分鐘。若多出的時間其實在等指令，就應先介入，而不是讓等待繼續。'},
+  {s:3,title:'時間不夠時，優先保留能看見學習的環節',rows:[
+    ['開場','確認每位學生知道如何開始。'],
+    ['轉換','減少不必要的等待，不拿掉學生需要的支持。'],
+    ['收尾','先保留和學習目標直接相關的個人檢核，再決定分享幾組。']
+  ],note:'下週｜第八章：學校與教師的整體經營',source:'book'}
+];
+
+const slides = [
+  core[0],
+  {s:0,title:'下課鐘響了，老師還沒收尾',lead:'投影片還有兩張，黑板上也留著一題原本要請每人回答的問題。',quote:'如果只剩 2 分鐘，你會講完內容，還是先看學生學會了什麼？'},
+  {s:0,title:'準時下課和達成目標，是兩件事',compare:[
+    ['準時下課','這堂課在排定時間內結束。'],
+    ['達成學習目標','學生能獨立做出目標要求的表現，教師有證據可以判斷。']
+  ],note:'不用在兩者之間二選一。先決定要看見什麼學習表現，才知道哪些環節值得保留。'},
+  core[1],
+  {s:1,title:'排定時間：課表給了多久？',lead:'一節國中社會課排了 45 分鐘。',rows:[
+    ['計算範圍','從上課到下課，包括點名、發材料、教學與活動轉換。'],
+    ['能回答的事','老師原本有多少分鐘可以安排？不回答學生實際學了多久。']
+  ],source:'time'},
+  {s:1,title:'教學時間：實際用於教學活動的時間',rows:[
+    ['不只是教師講解','也包含示範、學生練習和教師回饋。'],
+    ['示意例｜40 分鐘','排定 45 分鐘；點名與發材料用去 5 分鐘，其餘 40 分鐘用於教學活動。']
+  ],source:'time'},
+  {s:1,title:'投入時間：從某一位學生的角度看',rows:[
+    ['同一堂課','其他同學在讀題、想答案或寫理由，這位學生可能還在等補充指令。'],
+    ['示意例｜32 分鐘','在 40 分鐘教學活動中，這位學生估計有 32 分鐘投入目標相關的任務。']
+  ],note:'32 分鐘是示意，不是觀察數據。投入也不等於已經理解。',source:'time'},
+  {s:1,title:core[2].title,lead:'同一堂課的三個觀察尺度｜數字為示意',bars:[
+    {label:'排定時間',n:45,detail:'整堂課'},
+    {label:'教學時間',n:40,detail:'實際用於教學活動'},
+    {label:'投入時間',n:32,detail:'某位學生投入任務'}
+  ],source:'time'},
+  core[3],
+  core[4],
+  {...core[5],title:'同樣停兩分鐘，原因可能不同',rows:[
+    ['正在思考','還在讀課文、比較兩句證據。可以留時間，不必催。'],
+    ['在等指令','看著同伴卻不知道先做什麼。把第一步補寫在白板。'],
+    ['需要提示','知道要找證據，但找不到可用句子。先提示閱讀範圍。']
+  ]},
+  {s:1,title:'先分清楚：流程卡住，還是任務太難？',compare:[
+    ['如果是流程問題','問：「你知道接下來要做什麼嗎？」若答不出第一步，就重述或示範流程。'],
+    ['如果是理解問題','問：「你找到哪一句？卡在哪裡？」若知道步驟卻辨不出證據，就加範例或閱讀提示。']
+  ],note:'不要只用「動作慢」解釋。先問一個具體問題，再決定要改流程、加提示，還是多給思考時間。'},
+  core[6],
+  core[7],
+  {s:2,title:'點名時，學生也可以開始第一步',rows:[
+    ['課前備好','把材料放在固定位置，將可獨立完成的一題放上白板。'],
+    ['鐘響後並行','學生讀題、圈證據；教師同時點名並看看誰還沒拿到材料。'],
+    ['兩分鐘後接回','用一句話接回：剛剛圈到的句子，接下來要用來支持一個觀點。']
+  ],source:'routines'},
+  {s:2,title:'有人還沒開始，先給起步提示',compare:[
+    ['催全班','「快一點，其他人都開始了。」學生仍可能不知道第一步。'],
+    ['只補第一步','「先看第一段。這一段哪一句提到地點？先圈出來。」']
+  ],note:'可指著段落、示範圈第一句，或讓學生先口頭指出。提示之後再看他能不能自己接下去。'},
+  core[8],
+  {s:2,title:'從「開始討論」改成可執行的指令',compare:[
+    ['不夠具體','「好了，現在開始分組討論。」'],
+    ['可以照著做',core[9].quote]
+  ]},
+  {s:2,title:'把口頭指令留在白板上',lead:'聽過一次的人可以直接做，需要確認的人也找得到。',rows:[
+    ['第 1 步｜自己','讀第一段，圈一句可用的證據（2 分鐘）。'],
+    ['第 2 步｜四人一組','不搬椅子，輪流說明各自的證據。'],
+    ['第 3 步｜共同產出','寫下組內選出的一項證據。']
+  ],source:'transitions'},
+  {s:2,title:'轉換時，先看誰找不到下一步',compare:[
+    ['學生說「我不知道要寫什麼」','指向白板上的產出，請他說出第一步，再讓他開始。'],
+    ['學生說「我沒有講義」','先補材料，並讓他看到同一份書面指令，不必重叫全班停下。']
+  ],note:core[9].note},
+  core[10],
+  {s:2,title:'三種收尾，能看見的學習證據不同',rows:[
+    ['問「懂了嗎？」','知道學生怎麼自評，但不一定看得出他能否真的運用證據。'],
+    ['抽一組回答','能討論這一組的做法，但不能代替每位學生的表現。'],
+    ['每人留一則短答','可以逐一查看是否有觀點、證據，以及兩者間的理由。']
+  ],source:'monitor'},
+  {s:2,title:'引用了課文，不一定說清楚關聯',lead:'示例課文：「新設轉運站後，往市區的班次由每日 4 班增至 12 班。」',compare:[
+    ['短答 A｜有引用、沒說明','「我認為交通更方便。課文說班次從 4 班增至 12 班。」'],
+    ['短答 B｜說明證據如何支持觀點','「課文說班次從 4 班增至 12 班，表示居民每天有更多時段可搭車進市區，所以更方便。」']
+  ]},
+  {s:2,title:'看完短答，決定下一步教什麼',rows:[
+    ['好幾人只寫觀點','再示範一次如何從文本挑一項相關證據。'],
+    ['能引用，但沒說清楚關聯','提供句型「這項證據能支持我的觀點，因為＿＿。」請學生補寫。'],
+    ['能選證據也能說明','換一段文本，看看學生能否自己再做一次。']
+  ],source:'monitor'},
+  core[12],
+  {s:3,title:'先看目標：是「每位學生」，不是「每組」',quote:'每位學生能用課文中的一項證據支持自己的觀點。',rows:[
+    ['要看見的表現','說得出自己的觀點、找得到文本證據、能解釋兩者的關聯。'],
+    ['不等同於','完成四組報告，或由每組一位代表發言。']
+  ]},
+  {s:3,title:core[13].title,lead:'案例原版｜同一堂國中社會課，共 45 分鐘',timeline:core[13].table.rows,note:'7 分鐘是案例中的轉換用時，不代表每個人都等待了 7 分鐘。'},
+  core[14],
+  {s:3,title:'調整一：把行政程序和起始任務並行',compare:[
+    ['原版｜8 分鐘行政與準備','先點名、發講義；學生等教師把行政程序做完。'],
+    ['新版｜5 分鐘開場','先備妥講義與白板任務。學生圈出一項可能的證據，教師同時點名、補發材料。']
+  ],note:'起始任務要能獨立開始，也要讓每位學生都拿得到必要的提示與材料。'},
+  {s:3,title:'調整二：固定分組，讓每人先找證據',compare:[
+    ['原版｜先移動，再找人問','有人找組員，有人等到教師走近才知道要寫什麼。'],
+    ['新版｜3 分鐘轉換，接續 12 分鐘找證據與討論','不用搬椅子。指令留在畫面上，先各自圈一句，再輪流比較。']
+  ],note:'3 分鐘是這份示例的設計值，不是對所有班級的速度要求。'},
+  {s:3,title:'調整三：留給每位學生一個短答',quote:core[11].quote,rows:core[11].rows},
+  {s:3,title:'同樣 45 分鐘，時間重新分配給誰？',table:{
+    head:['環節','原版實際','新版安排','調整重點'],
+    rows:core[15].table.rows.map(([label,time],i)=>[label,['8 分','15 分','7 分','10 分','5 分','0 分'][i],time,['行政與起始任務並行','用一個例子示範找證據','固定分組，保留文字指令','先個人找，再和同伴比較','從趕報告改為比較答案並回饋','每人留下觀點、證據與理由'][i]])
+  },note:'原版與新版都合計 45 分鐘。原版的個人收尾是原訂要做、實際沒做到。'},
+  {...core[16],title:'情境 A｜學生正在比較證據，縮短分享',note:'三段前後都合計 27 分鐘，全堂仍為 45 分鐘。教師可以回饋一個代表例，再保留 5 分鐘個人收尾。'},
+  {s:3,title:'情境 B｜學生還在等指令，先停下來澄清',rows:[
+    ['先確認','請一位還沒開始的學生說說第一步。如果說不出來，不再只是重設計時。'],
+    ['立即調整','停一下，把第一步和產出各寫一行。示範怎麼圈一句，再讓每人自己找一次。'],
+    ['怎麼追回時間','若澄清用掉 5 分鐘，先把分享與回饋從 10 分縮到 5 分，保留個人收尾。']
+  ],note:'和情境 A 一樣都可以縮短分享，但這次教師先處理等待的原因。'},
+  {s:3,title:'只剩 2 分鐘，留下最短可用的檢核',quote:'「我主張＿＿；課文的＿＿支持它，因為＿＿。」',rows:[
+    ['怎麼做','不再開一輪報告，讓每人寫一行；需要時提供句型或允許口述。'],
+    ['事後怎麼看','檢查是否用了相關的文本證據，並說明它如何支持觀點。']
+  ]},
+  {...core[17],title:'時間不夠時，先保住學生的學習機會'}
+];
+
+const $ = (id) => document.getElementById(id);
+const slide = $('slide'), dialog = $('contents'), entries = $('entries');
+const num = n => String(n).padStart(2,'0');
+const clock = `<figure class="dial" aria-label="一堂課 45 分鐘"><svg viewBox="0 0 360 360" role="img" aria-label="45 分鐘的課堂時鐘">
+  <circle cx="180" cy="180" r="153" fill="none" stroke="#5e7a6c" stroke-width="1"/>
+  <circle cx="180" cy="180" r="132" fill="none" stroke="#5e7a6c" stroke-width="10"/>
+  <circle cx="180" cy="180" r="132" fill="none" stroke="#caddb6" stroke-width="10" stroke-dasharray="622.04 829.38" transform="rotate(-90 180 180)"/>
+  <path d="M180 13v28m0 278v28M13 180h28m278 0h28" stroke="#caddb6" stroke-width="2"/>
+  <text x="180" y="183" text-anchor="middle" fill="#fffdf3" font-size="94" font-family="Georgia, serif">45</text>
+  <text x="180" y="236" text-anchor="middle" fill="#dce9d7" font-size="23" font-family="sans-serif">分鐘</text>
+</svg></figure>`;
+let current = 0;
+const sourceLine = key => !key ? '' : `<p class="sources"><span>${key === 'book' ? '課程用書目錄' : '延伸參考'}</span><a href="${sources[key][1]}" target="_blank" rel="noopener noreferrer">${sources[key][0]}</a></p>`;
+function render(n, focus = false) {
+  current = Math.max(0, Math.min(slides.length - 1, n));
+  const d = slides[current];
+  const header = `<p class="section-tag"><span class="index">${d.cover ? '07' : num(d.s + 1)}</span><span>${d.cover ? '班級經營｜第七章' : sections[d.s]}</span></p>
+  <h1>${d.cover ? '教學與<br>時間管理' : d.title}</h1>${d.lead ? `<p class="lead">${d.lead}</p>` : ''}`;
+  const rows = d.rows ? `<div class="rows body">${d.rows.map(([a,b]) => `<div class="row"><strong>${a}</strong><span>${b}</span></div>`).join('')}</div>` : '';
+  const cmp = d.compare ? `<div class="comparison body">${d.compare.map(([a,b]) => `<section class="panel"><h2>${a}</h2><p>${b}</p></section>`).join('')}</div>` : '';
+  const table = d.table ? `<div class="table-wrap"><table class="table-${d.table.head.length}">
+    <colgroup>${d.table.head.map(() => '<col>').join('')}</colgroup>
+    <thead><tr>${d.table.head.map(a => `<th scope="col">${a}</th>`).join('')}</tr></thead>
+    <tbody>${d.table.rows.map(r => `<tr>${r.map(a => `<td>${a}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const quote = d.quote ? `<blockquote class="quote">${d.quote}</blockquote>` : '';
+  const bars = d.bars ? `<div class="time-bars" aria-label="三種時間比較">${d.bars.map(({label,n,detail},i)=>`<div class="time-row"><div class="time-label"><strong>${label}</strong><span>${detail}</span></div><div class="time-channel"><div class="time-fill tone-${i}" style="--share:${100*n/45}%">${n} 分鐘</div></div></div>`).join('')}</div>` : '';
+  const timeline = d.timeline ? `<div class="time-axis" aria-hidden="true">${d.timeline.map(([,n],i)=>`<span class="tone-${i}" style="flex:${parseInt(n,10)}">${parseInt(n,10)}</span>`).join('')}</div><ol class="timeline-list">${d.timeline.map(([label,n,detail])=>`<li><strong>${label}</strong><b>${n}</b><span>${detail}</span></li>`).join('')}</ol>` : '';
+  const note = d.note ? `<p class="note${d.s===3 && d.source ? ' note-line' : ''}">${d.note}</p>` : '';
+  slide.classList.toggle('cover', Boolean(d.cover));
+  slide.innerHTML = `<article class="sheet">${d.cover ? `<div>${header}${sourceLine(d.source)}</div>${clock}` : header + quote + rows + cmp + bars + timeline + table + note + sourceLine(d.source)}</article>`;
+  $('count').value = `${num(current + 1)} / ${slides.length}`;
+  $('progress').style.width = `${100*(current+1)/slides.length}%`;
+  $('prev').disabled = current === 0;
+  $('next').disabled = current === slides.length - 1;
+  entries.querySelectorAll('button').forEach((btn,i) => i === current ? btn.setAttribute('aria-current','page') : btn.removeAttribute('aria-current'));
+  if (focus) {
+    slide.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+sections.forEach((section,s) => {
+  const group = document.createElement('section');
+  group.innerHTML = `<h3>${num(s+1)}　${section}</h3>`;
+  slides.forEach((d,i) => {
+    if (d.s !== s) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = `<span class="entry-num">${num(i+1)}</span><span>${d.title}</span>`;
+    button.onclick = () => {dialog.close(); render(i,true);};
+    group.append(button);
+  });
+  entries.append(group);
+});
+function move(n) {
+  if (n === current || n < 0 || n >= slides.length) return;
+  render(n,true);
+}
+function projection() {
+  const active = $('player').classList.toggle('presenting');
+  $('projection').textContent = active ? '退出投影模式' : '投影模式';
+  $('projection').setAttribute('aria-pressed', String(active));
+  slide.focus({preventScroll:true});
+}
+$('prev').onclick = () => move(current-1);
+$('next').onclick = () => move(current+1);
+$('outline').onclick = () => {dialog.showModal();};
+$('projection').onclick = projection;
+document.addEventListener('keydown', e => {
+  if (dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.key === 'f' || e.key === 'F' || e.key === 'Escape' && $('player').classList.contains('presenting')) {e.preventDefault(); projection(); return;}
+  const target = e.target;
+  if (e.key === ' ' && target.closest('a,button,input,textarea,select')) return;
+  const destination = {'ArrowRight':current+1,'PageDown':current+1,' ':current+1,'ArrowLeft':current-1,'PageUp':current-1,'Home':0,'End':slides.length-1}[e.key];
+  if (typeof destination === 'number') {e.preventDefault(); move(destination);}
+});
+render(0);
+
+</script>
+</body>
+</html>
