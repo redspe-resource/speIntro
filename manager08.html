@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>學校與教師的整體經營｜班級經營第八章</title>
+  <style>*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+h1,h2,p,ol,ul,blockquote,figure{margin:0}
+button{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+a{color:inherit}
+:focus-visible{outline:3px solid #1d6257;outline-offset:4px}
+.skip{position:fixed;z-index:5;top:10px;left:10px;transform:translateY(-250%);padding:12px;background:#fff}
+.skip:focus{transform:none}
+:root{--paper:#f7f4ed;--ink:#202925;--muted:#4d5b54;--accent:#215b4b;--fine:#d1d7cb;--soft:#e8ede3;--deep:#18382f;--white:#fffdf3;--display:"Noto Serif TC","Noto Serif CJK TC","Songti TC","PMingLiU",serif;--body:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;--meta:clamp(.78rem,.68rem + .35vw,.97rem);--copy:clamp(1.08rem,.62rem + 1.35vw,1.9rem);--small:clamp(.94rem,.75rem + .68vw,1.45rem);--title:clamp(1.95rem,1.02rem + 3.12vw,4.25rem);--hero:clamp(2.75rem,1.25rem + 5.9vw,7rem);--gutter:clamp(19px,5.9vw,102px)}
+body{font-family:var(--body);color:var(--ink);background:var(--paper)}
+.player{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper)}
+.top,.control-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px var(--gutter)}
+.top{min-height:60px;border-bottom:1px solid var(--fine)}
+.brand,.section-tag{color:var(--accent);font-size:var(--meta);font-weight:750;letter-spacing:.1em}
+.brand span{padding:0 .34em;color:var(--muted)}
+.tools,nav{display:flex;align-items:center;gap:6px}
+button{background:transparent;border:1px solid transparent;border-radius:4px;min-width:44px;min-height:44px;color:var(--ink);font-size:var(--meta);font-weight:700;padding:0 11px}
+button:not(:disabled):hover{background:var(--soft);border-color:var(--fine)}
+button:disabled{opacity:.35}
+.slide{flex:1;display:flex;outline:none}
+.sheet{width:100%;max-width:1600px;margin:auto;padding:clamp(25px,5.8vh,64px) var(--gutter);display:grid;gap:clamp(13px,2.4vh,27px)}
+.section-tag{display:flex;gap:.65em;align-items:center}
+.section-tag .index{font-variant-numeric:tabular-nums}
+h1{font:750 var(--title)/1.18 var(--display);letter-spacing:.012em;text-wrap:balance}
+.lead{font-size:var(--copy);line-height:1.45;color:var(--muted);max-width:37em;text-wrap:pretty}
+.body{font-size:var(--copy);line-height:1.5}
+.rows{display:grid;border-top:1px solid var(--fine)}
+.row{display:grid;grid-template-columns:minmax(8.7em,1fr) 2.55fr;gap:18px;padding:.56em 0;border-bottom:1px solid var(--fine)}
+.row strong,.comparison h2,.note strong{color:var(--accent)}
+.row span{min-width:0}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,26px)}
+.panel{border:1px solid var(--fine);padding:clamp(15px,2.3vw,29px);min-width:0}
+.panel:nth-child(2){background:var(--soft)}
+.panel h2{font-size:var(--small);margin-bottom:.5em}
+.panel p{line-height:1.53;text-wrap:pretty}
+.note{color:var(--muted);font-size:var(--small);line-height:1.5;max-width:56em;text-wrap:pretty}
+.quote{border-block:1px solid var(--fine);padding:.6em 0;font-size:calc(var(--copy)*1.16);line-height:1.48;color:var(--accent)}
+.sheet a{text-underline-offset:.22em}
+.sources{display:flex;flex-wrap:wrap;gap:.42em 1em;font-size:var(--meta);color:var(--muted);align-items:baseline}
+.sources a:hover{color:var(--accent)}
+.cover{background:var(--deep);color:var(--white)}
+.cover .sheet{grid-template-columns:1.47fr 1fr;gap:clamp(20px,5vw,78px);align-items:center}
+.cover h1{font-size:var(--hero);line-height:1.13;margin:.22em 0 .38em;text-wrap:initial}
+.cover .section-tag,.cover .sources,.cover .lead{color:#dce9d7}
+.cover .sources{margin-top:1.7em}
+.cover .sources a:hover{color:#fff}
+.dial{width:min(100%,410px,58vh);margin-inline:auto;display:block}
+.dial svg{display:block;width:100%;height:auto}
+.table-wrap{width:100%}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:var(--small);line-height:1.32}
+th,td{text-align:left;vertical-align:top;padding:.48em .54em;border-bottom:1px solid var(--fine)}
+thead{background:var(--soft);color:var(--accent)}
+td:first-child{font-weight:750}
+td:not(:first-child){font-variant-numeric:tabular-nums}
+.table-4 col:nth-child(1){width:21%}
+.table-4 col:nth-child(2),.table-4 col:nth-child(3){width:17%}
+.table-3 col:nth-child(1){width:24%}
+.table-3 col:nth-child(2){width:19%}
+.time-bars{display:grid;gap:.65em;font-size:var(--small)}
+.time-row{display:grid;grid-template-columns:minmax(9em,1fr) 3fr;gap:16px;align-items:center}
+.time-label{display:grid;gap:2px;color:var(--muted)}
+.time-label strong{color:var(--accent);font-size:var(--copy)}
+.time-channel{background:var(--soft);border:1px solid var(--fine)}
+.time-fill{width:var(--share);padding:.42em .65em;white-space:nowrap;font-weight:750;font-variant-numeric:tabular-nums}
+.tone-0{background:#215b4b;color:#fffdf3}.tone-1{background:#386957;color:#fffdf3}.tone-2{background:#a9c0aa;color:var(--ink)}.tone-3{background:#52745c;color:#fffdf3}.tone-4{background:#cbd8c4;color:var(--ink)}
+.time-axis{display:flex;gap:2px;font-size:var(--small);font-weight:750}
+.time-axis span{min-width:0;padding:.35em 0;text-align:center}
+.timeline-list{list-style:none;padding:0;font-size:var(--small);line-height:1.34;border-top:1px solid var(--fine)}
+.timeline-list li{display:grid;grid-template-columns:minmax(6em,1fr) 4em 3fr;column-gap:14px;padding:.43em 0;border-bottom:1px solid var(--fine)}
+.timeline-list b{color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet:has(.time-axis){gap:clamp(10px,1.85vh,18px);padding-block:clamp(22px,4.4vh,44px)}
+.note-line{border-top:1px solid var(--fine);padding-top:.52em}
+.control{border-top:1px solid var(--fine)}
+.track{height:3px;background:var(--fine)}
+#progress{height:100%;background:var(--accent)}
+.control-inner{min-height:55px}
+.keyboard,#count{font-size:var(--meta);color:var(--muted)}
+#count{display:inline-block;min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums}
+nav button{border-color:var(--fine);font-size:1.21rem;line-height:1}
+dialog{width:min(680px,calc(100% - 26px));max-height:85vh;max-height:85dvh;padding:0;border:1px solid var(--fine);border-radius:6px;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#101d17b3}
+.dialog-head{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--fine);z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 17px}
+.dialog-head h2{font-size:1.16rem;color:var(--accent)}
+#entries{padding:5px 17px 19px}
+#entries h3{font-size:var(--meta);color:var(--accent);margin:.9em 0 .22em}
+#entries button{display:flex;align-items:center;text-align:left;width:100%;gap:.8em}
+#entries button[aria-current="page"]{background:var(--soft);border-color:var(--fine)}
+.entry-num{font-variant-numeric:tabular-nums;color:var(--accent)}
+.presenting .top{position:absolute;z-index:2;top:5px;right:8px;padding:0;min-height:0;border:0}
+.presenting .top .brand,.presenting .top #outline,.presenting .keyboard{display:none}
+.presenting #projection{background:var(--paper);border-color:var(--fine)}
+.presenting .control-inner{justify-content:flex-end}
+.presenting .sheet{padding-top:max(46px,5.8vh)}
+@media(min-width:681px) and (hover:hover){
+  .presenting .control{position:absolute;z-index:2;bottom:4px;right:8px;border:0}
+  .presenting .control-inner{padding:0;background:var(--paper)}
+  .presenting .track{display:none}
+  .presenting .control:not(:hover):not(:focus-within),.presenting .top:not(:hover):not(:focus-within){opacity:0}
+}
+@media(max-width:680px){
+  .top{min-height:53px}.top,.control-inner{padding-inline:var(--gutter)}
+  .tools{gap:0}.tools button{padding:0 7px}.brand{letter-spacing:.025em}
+  .cover .sheet{grid-template-columns:1fr}.dial{width:min(49vw,185px)}
+  .row{grid-template-columns:1fr;gap:3px;padding:.52em 0}
+  .comparison{grid-template-columns:1fr}.panel h2{margin-bottom:.24em}
+  .time-row{grid-template-columns:1fr;gap:4px}.time-label{display:flex;align-items:baseline;gap:.75em}
+  .timeline-list li{grid-template-columns:minmax(4.2em,1fr) 2.8em 2fr;column-gap:6px}
+  table{font-size:var(--meta)}th,td{padding:.5em .28em}.table-4 col:nth-child(1){width:24%}.table-4 col:nth-child(2),.table-4 col:nth-child(3){width:17%}
+}
+@media(max-height:660px) and (min-width:681px){
+  :root{--title:clamp(1.9rem,4.7vh,3.25rem);--hero:clamp(2.75rem,9vh,5.5rem);--copy:clamp(1rem,3.65vh,1.6rem);--small:clamp(.85rem,2.8vh,1.28rem)}
+  .sheet{padding-block:18px;gap:13px}.top,.control-inner{min-height:49px;padding-block:2px}
+}
+.comparison.c3{grid-template-columns:repeat(3,1fr)}
+.comparison.c3 .panel:nth-child(2){background:transparent}
+.comparison.c3 .panel:nth-child(1){background:var(--soft)}
+.panel .big{display:block;font:750 clamp(1.7rem,1rem + 2.4vw,3.2rem)/1.1 var(--display);color:var(--accent);margin:.1em 0 .3em}
+.tree{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,26px);font-size:var(--copy)}
+.tree section{border:1px solid var(--fine);padding:clamp(14px,2vw,26px)}
+.tree section:nth-child(2){background:var(--soft)}
+.tree h2{font-size:var(--small);color:var(--accent);margin-bottom:.5em}
+.tree ol{margin:0;padding-left:1.4em;display:grid;gap:.3em;line-height:1.4}
+.sources{display:flex;flex-direction:column;align-items:flex-start;gap:.2em}
+.sources .src{display:flex;flex-wrap:wrap;gap:.42em 1em}
+.table-5 col:nth-child(1){width:22%}
+@media(max-width:680px){.comparison.c3,.tree{grid-template-columns:1fr}}
+.sheet.dense{--copy:clamp(1rem,.6rem + 1.05vw,1.5rem);--small:clamp(.9rem,.7rem + .55vw,1.22rem);gap:clamp(8px,1.5vh,16px);padding-block:clamp(16px,3.2vh,38px)}
+.dense th,.dense td{padding:.3em .5em}
+.dense .row{padding:.4em 0}
+</style>
+  
+</head>
+<body>
+  <a class="skip" href="#slide">跳至投影片內容</a>
+  <div class="player" id="player">
+    <header class="top">
+      <span class="brand">班級經營 <span aria-hidden="true">/</span> 第八章</span>
+      <div class="tools">
+        <button id="outline" type="button">目錄</button>
+        <button id="projection" type="button" title="切換投影模式（F）" aria-pressed="false">投影模式</button>
+      </div>
+    </header>
+    <main id="slide" class="slide" tabindex="-1" aria-label="投影片"></main>
+    <footer class="control">
+      <div class="track"><div id="progress"></div></div>
+      <div class="control-inner">
+        <span class="keyboard">← → 翻頁</span>
+        <nav aria-label="翻頁">
+          <button id="prev" type="button" aria-label="上一頁" title="上一頁（←）">←</button>
+          <output id="count" aria-live="polite" aria-atomic="true">01 / 30</output>
+          <button id="next" type="button" aria-label="下一頁" title="下一頁（→）">→</button>
+        </nav>
+      </div>
+    </footer>
+    <dialog id="contents" aria-labelledby="contents-title">
+      <div class="dialog-head"><h2 id="contents-title">投影片目錄</h2><form method="dialog"><button autofocus aria-label="關閉目錄">關閉</button></form></div>
+      <div id="entries"></div>
+    </dialog>
+  </div>
+<script>const sections = ['開場與本章架構','學校的整體經營','教師的整體經營','案例分析與收尾'];
+const sources = {
+  book: ['課程用書目錄','張民杰（2021）第四版目錄，第八章 p.233 起','https://www.edubook.com.tw/File/TeachApp/54WBA00104/content.pdf'],
+  moe: ['現行法規','校園安全及災害事件通報作業要點（教育部）','https://edu.law.moe.gov.tw/LawContent.aspx?id=FL028684'],
+  annex: ['現行法規','附件一 校安通報事件類別、屬性及名稱一覽表','https://edu.law.moe.gov.tw/Download.ashx?FileID=225305&id=FL028684&type=LAW'],
+  tlaw: ['現行法規','教師法（115 年 5 月 13 日修正）','https://edu.law.moe.gov.tw/LawContent.aspx?id=FL008447'],
+  guide: ['現行法規','學校訂定教師輔導與管教學生辦法注意事項（113 年 2 月 5 日修正）','https://edu.law.moe.gov.tw/LawContentSource.aspx?id=GL002147'],
+  cpa: ['現行法規','兒童及少年福利與權益保障法第 53 條','https://law.moj.gov.tw/LawClass/LawSingle.aspx?flno=53&pcode=D0050001'],
+  bully: ['現行法規','教育部防制校園霸凌專區：準則修正重點','https://bully.moe.edu.tw/uploads/file/20240524/665030dcbe2f0.pdf'],
+  gender: ['延伸參考','彰化縣教育處函：教育人員通報義務（含性平法）','https://dfes.chc.edu.tw/posts/299'],
+  sop: ['示例','臺北市某校《校園危機事件處理流程》（通報時限為舊版，僅供流程參考）','https://www2.jnps.tp.edu.tw/spc_edu/news/upload_files/%E6%A0%A1%E5%9C%92%E5%8D%B1%E6%A9%9F%E4%BA%8B%E4%BB%B6%E8%99%95%E7%90%86%E6%B5%81%E7%A8%8B%E6%95%B4%E9%AB%94%E6%A0%A1%E5%9C%92.pdf']
+};
+const slides = [
+  {s:0,cover:true,title:'學校與教師的整體經營',lead:'班級之外，學校做了什麼？老師又怎麼形成自己的經營方式？',source:['book']},
+  {s:0,title:'教育有四教：言教、身教、境教、制教',lead:'上週談一堂課的時間；這週往外看學校，往內看老師自己。',rows:[
+    ['制教','以制度規範：校規、輔導與管教辦法、危機處理機制。'],
+    ['境教','以環境薰陶：學校物質環境與友善校園。'],
+    ['身教','以行為示範：教師的熱忱、態度與一致性。'],
+    ['言教','以語言引導：說明規則、溝通與回饋。']
+  ],source:['book']},
+  {s:0,title:'本章架構：兩節、七個重點',tree:[
+    ['第一節　學校的整體經營（p.233）',['校規的訂定','學校情境的營造','學校危機處理']],
+    ['第二節　教師的整體經營（p.248）',['選擇個人班級經營模式','完成個人班級經營計畫','檢視情意與態度','寬鬆或嚴格的管教態度']]
+  ],note:'依課本本章架構圖整理。今天的法規與通報時限採用現行版本。',source:['book']},
+
+  {s:1,title:'皮之不存，毛將焉附',lead:'班級經營不是只靠一位老師。學校層面的規則與支持，是班級的基礎。',rows:[
+    ['1','建立校園規則與程序。'],
+    ['2','對全校性特定違規行為訂定明確規則。'],
+    ['3','建立並執行適當的處分。'],
+    ['4','對有高度暴力傾向者建立早期預防體系。'],
+    ['5','推動全校性經營或輔導方案。']
+  ],note:'Marzano 等人提出的五項措施，依課本頁面整理。',source:['book']},
+  {s:1,title:'校規的訂定：三個原則',rows:[
+    ['民主程序','邀請學生、教師、家長與行政人員代表參與討論，草案公告並聽取意見。'],
+    ['比例原則','措施要有助於教育目的，且與行為的輕重相當。'],
+    ['申訴救濟','學生與家長不服時，要有清楚的申訴管道。'],
+    ['不逾越法令','校規不能超出現行法令的規範。']
+  ],source:['book','guide']},
+  {s:1,title:'輔導與管教辦法，要寫些什麼？',rows:[
+    ['組織與原則','輔導與管教的組織；原則、範圍與時機。'],
+    ['獎勵與懲罰','獎勵方式；懲罰方式。'],
+    ['違規與危險物品','違規行為與危險物品的處理。'],
+    ['程序、救濟與輔導系統','處理程序與救濟；全校輔導系統的建立。']
+  ],source:['book']},
+  {s:1,title:'辦法從哪裡來？法源與訂定程序',rows:[
+    ['法源','教師法第 32 條第 1 項第 4 款：教師負有輔導或管教學生的義務；辦法由各校校務會議定之。'],
+    ['訂定程序','草案公告並聽取學生、教師、家長與行政人員的意見，經校務會議通過，由校長發布實施。'],
+    ['學生代表','國民中小學的學生代表，宜占會議人數十分之一以上。']
+  ],note:'教師法 115 年 5 月 13 日修正後，原第 17 條的教師義務移為第 32 條。',source:['tlaw','guide']},
+  {s:1,title:'國小的管教情境：先了解，再選措施',lead:'自編示例，非課本案例。',table:{
+    head:['情境','先了解什麼','可行的輔導與管教'],
+    rows:[
+      ['連續三天沒交作業','是不會寫、忘記，還是家裡沒有時間與空間？','先談原因，調整份量或補交時間，必要時與家長聯繫。'],
+      ['下課追逐，撞到同學','有沒有人受傷？是遊戲還是衝突？','先處理傷勢，再討論安全規則，依辦法採適度處置。'],
+      ['拿了同學的筆','是借用、好奇，還是有其他原因？','說明規範、歸還並道歉，觀察是否反覆發生。']
+    ]
+  },note:'注意事項的原則：先了解行為原因與個別情狀，再選擇措施，並與行為的輕重相當。',source:['guide']},
+  {s:1,title:'學校情境的營造：環境也在教',rows:[
+    ['物質環境','教室與走廊動線；廁所、樓梯間等死角；遊戲與運動器材的維護。'],
+    ['校園氛圍','規則清楚、互動友善，學生知道遇到事情可以找誰。'],
+    ['環境檢視','SOP 警訊列出的偏僻處、老舊建物與鏽腐器材，可當作檢視清單。']
+  ],source:['book','sop']},
+  {s:1,title:'分級輔導與外部資源',rows:[
+    ['全校性分級輔導','初級：全體學生的發展性輔導。二級：有風險的學生。三級：需要專業處遇的學生。'],
+    ['外部資源','縣市學生輔導諮商中心、學校社工師、心理師、警政與衛生單位；名稱與配置因縣市而異。'],
+    ['導師的位置','發現、轉介、持續關懷，不需要一個人承擔。']
+  ],note:'分級說明為通用寫法，詳細內容請對照課本。',source:['book']},
+  {s:1,title:'危機處理：三快原則與危機處理小組',lead:'「發現快、反應快、處理快」（臺北市某校 SOP）',table:{
+    head:['職稱','負責人','職掌'],
+    rows:[
+      ['召集人','校長','統籌指揮危機處理。'],
+      ['執行秘書','學務主任','協助執行，並與教育局聯繫。'],
+      ['發言人','教務主任','公開發言、發布新聞稿。'],
+      ['輔導委員','輔導主任','受害學生的心理輔導，聯絡慰問家屬。'],
+      ['醫療委員','護士','傷患的緊急救護與送醫。']
+    ]
+  },note:'該 SOP 內文對發言人有兩種寫法，各校應事先指定，並統一對外口徑。',source:['sop']},
+  {s:1,dense:true,title:'校安通報分八類，國小常見的有哪些？',table:{
+    head:['類別','國小常見事件'],
+    rows:[
+      ['意外事件','運動遊戲傷害、食品中毒、交通意外'],
+      ['安全維護事件','外人侵入騷擾、財物遭竊、火警'],
+      ['暴力與偏差行為事件','一般鬥毆、疑似霸凌'],
+      ['管教衝突事件','師長與家長衝突、教師不當管教'],
+      ['兒童少年保護事件','疑似家暴、虐待、未獲適當照顧'],
+      ['天然災害事件','颱風、地震、水災'],
+      ['疾病事件','腸病毒、流感、法定傳染病'],
+      ['其他事件','校務相關問題']
+    ]
+  },note:'同一事件涉及兩類以上，依案情擇二類以上通報。',source:['moe','annex']},
+  {s:1,title:'通報時限：知悉後起算',compare:[
+    ['緊急事件','<span class="big">2 小時</span>立即應變處理，即時以電話等方式通報主管教育行政機關。'],
+    ['依法規通報事件','<span class="big">24 小時</span>於校安通報網通報；法規另有規定者，依該法規。逾時通報有罰則。'],
+    ['一般校安事件','<span class="big">72 小時</span>於校安通報網通報。']
+  ],c3:true,note:'緊急事件包括：師生死亡或有死亡之虞、二人以上重傷中毒失蹤、人身受到侵害、災害致情況緊迫、逾越學校處理能力、媒體關注的負面事件。無法上網時改傳真，並於七日內補行網路通報。',source:['moe','annex']},
+  {s:1,dense:true,title:'四條通報線，各有各的時限',table:{
+    head:['通報線','依據','時限','通報對象'],
+    rows:[
+      ['校園安全','校園安全及災害事件通報作業要點','緊急 2 小時；依法規 24 小時；一般 72 小時','校安通報網（主管教育行政機關）'],
+      ['兒少保護','兒童及少年福利與權益保障法第 53 條','立即，至遲 24 小時','直轄市、縣（市）主管機關'],
+      ['性別平等','性別平等教育法','24 小時','學校與主管機關'],
+      ['校園霸凌','校園霸凌防制準則','24 小時','學校所屬主管機關；視情節另向社政通報']
+    ]
+  },note:'同一事件可能同時適用多條通報線，各依其規定辦理。',source:['moe','cpa','gender','bully']},
+  {s:1,dense:true,title:'處理流程：從啟動到檢討',lead:'依臺北市某校 SOP 整理；通報時限以前一頁的現行規定為準。',rows:[
+    ['啟動','分析事件，經校長核定後啟動緊急應變。'],
+    ['安置與家長','以學生安全為首要，通知並安撫家長。'],
+    ['報案與通報','迅速報案、保持現場完整，並依規定時限通報。'],
+    ['對外發言','由發言人統一發布，其他人員勿對外發言。'],
+    ['輔導與追蹤','安置輔導，導師持續關懷並登錄學生現況。'],
+    ['檢討','各處室建檔，一個月內提出檢討報告。']
+  ],source:['sop']},
+  {s:1,title:'導師在危機中的位置',rows:[
+    ['平時看警訊','人、事、時間、地點、物五個面向，例如課間與午休、廁所與樓梯間、老舊器材。'],
+    ['第一時間','先確認學生安全，通報權責人員，不自行對外說明。'],
+    ['持續關懷','隨時把學生現況告知事件負責人，並記錄。'],
+    ['面對家長','說明已確認的事實與已做的處理，不推測原因與責任。']
+  ],source:['sop']},
+
+  {s:2,title:'選擇個人班級經營模式：先目的，後手段',rows:[
+    ['第一層｜目的性思考','我希望這個班級變成什麼樣子？學生要學到什麼？'],
+    ['第二層｜手段性思考','為了達成目的，我要用哪些方法與規則？'],
+    ['可能性','同一個目的，可以有不只一種做法。']
+  ],note:'各經營模式的名稱與說明，請對照課本第二節。',source:['book']},
+  {s:2,title:'模式有適用時機，選擇是動態的',compare:[
+    ['固定一種做法','用同一套方式面對所有班級與情境，遇到不適用時容易卡住。'],
+    ['動態的選擇','依班級、學生與情境調整，並在實際使用後檢討。']
+  ],note:'沒有一種模式適合所有班級。',source:['book']},
+  {s:2,title:'低、中、高年級，經營的重心不同',lead:'一般性說明，非課本內容。',table:{
+    head:['年段','常見重心','教師做法'],
+    rows:[
+      ['低年級','規則與例行程序，如排隊、收拾、舉手','示範、練習、立即回饋。'],
+      ['中年級','同儕關係與合作，開始討論團體規範','讓學生參與訂規則，處理小衝突。'],
+      ['高年級','自主與同儕影響，更在意公平與尊重','說明理由、給選擇、私下提醒。']
+    ]
+  },source:['book']},
+  {s:2,title:'完成個人班級經營計畫',lead:'常見骨架，供參考。',rows:[
+    ['班級目標','這學期最想達成的一到兩件事。'],
+    ['規則與程序','少數幾條規則，以及上下課、轉換的固定程序。'],
+    ['輔導與管教策略','鼓勵的方式；違規時的處理順序。'],
+    ['親師溝通','聯絡方式與頻率。'],
+    ['檢討與調整','每月或每學期回頭看一次。']
+  ],source:['book']},
+  {s:2,title:'檢視情意與態度',rows:[
+    ['熱忱','對教學與學生的投入，學生看得出來。'],
+    ['身教','教師怎麼做，比怎麼說更有影響。'],
+    ['激勵','看見並說出學生的進步。'],
+    ['不放棄','學生反覆出現問題時，仍願意再試一次。']
+  ],source:['book']},
+  {s:2,title:'寬鬆或嚴格？寬猛並濟',compare:[
+    ['偏寬','關係親近、氣氛輕鬆；要留意規則是否穩定。'],
+    ['偏嚴','秩序清楚、規則明確；要留意關係與學生的自主。']
+  ],note:'多數老師不是只用一種，而是依情況搭配。',source:['book']},
+  {s:2,title:'先嚴後寬：理由與啟示',rows:[
+    ['理由','開學初先把規則與程序建立起來，之後比較容易放手。'],
+    ['啟示','先說清楚、示範、前後一致，再逐步增加學生的自主。'],
+    ['提醒','嚴是規則明確、前後一致，不是提高音量。']
+  ],source:['book']},
+  {s:2,title:'超越寬嚴，找到個人風格',quote:'不是在寬與嚴之間二選一，而是找到適合自己，也適合這班學生的方式。',rows:[
+    ['認識自己','自己習慣怎麼帶班？哪些做法用起來最自然？'],
+    ['觀察學生','學生在哪些做法下比較穩定、比較願意參與？'],
+    ['回到計畫','用班級經營計畫檢視，再做調整。']
+  ],source:['book']},
+  {s:2,title:'學校層與教師層，怎麼接起來？',compare:[
+    ['學校層｜制教、境教','校規與管教辦法、物質環境與友善校園、分級輔導與危機處理機制。'],
+    ['教師層｜身教、言教','班級經營模式與計畫、情意與態度、寬嚴之間的拿捏。']
+  ],note:'學校提供制度與環境，教師把它們變成每天的班級日常。',source:['book']},
+
+  {s:3,title:'案例一：午休後，走廊上有人跌倒',lead:'自編案例｜國小三年級',rows:[
+    ['經過','午休後學生在走廊推擠，A 生跌倒，手肘擦傷。導師送健康中心，護理師建議就醫，家長趕到學校。'],
+    ['通報判斷','依附件一，運動遊戲傷害與一般鬥毆都列為一般校安事件，時限 72 小時。若有二人以上重傷，或媒體關注，則改列緊急事件。'],
+    ['討論','這是玩鬧還是鬥毆？對家長要先說什麼？']
+  ],source:['moe','annex']},
+  {s:3,title:'案例二：群組裡的圖片與下課的取笑',lead:'自編案例｜國小五年級',rows:[
+    ['經過','班級群組出現嘲笑 B 生的圖片，同學間的言語取笑已持續兩週，B 生下課後不想進教室。'],
+    ['通報判斷','知悉疑似校園霸凌，屬暴力與偏差行為事件，依法規通報，24 小時，逾時有罰則。視情節，另依兒少法向社政單位通報。'],
+    ['導師的位置','不自行判定是否成立；先通報，並保密當事人與檢舉人的身分資料。']
+  ],source:['bully','annex']},
+  {s:3,title:'案例三：換衣服時，手臂上有瘀青',lead:'自編案例｜國小二年級',rows:[
+    ['經過','體育課換衣服時，老師看到 C 生手臂有多處瘀青。C 生說：「不要告訴爸爸。」'],
+    ['通報判斷','屬兒童少年保護事件，依法規通報。教育人員知悉時應立即通報，至遲 24 小時，向直轄市、縣（市）主管機關通報。'],
+    ['導師的位置','通報是教育人員個人的義務，不是等學校決定。不自行調查家庭，記錄所見與學生說的話。']
+  ],source:['cpa','annex']},
+  {s:3,title:'小組判斷表：三個案例對照',lead:'先在小組內判斷，再對照答案。',table:{
+    head:['案例','類別','屬性','時限','通報給誰'],
+    rows:[
+      ['午休推擠，擦傷送醫','意外或暴力與偏差行為（依案情）','一般校安（無緊急情形時）','72 小時','校安通報網'],
+      ['疑似霸凌','暴力與偏差行為','依法規通報','24 小時','學校所屬主管機關'],
+      ['不明瘀青','兒童少年保護','依法規通報','24 小時','縣（市）主管機關，並於校安通報網通報']
+    ]
+  },note:'屬性與時限依現行要點與附件一；個別事件仍須依案情判斷。',source:['moe','annex']},
+  {s:3,title:'回到四教：制度、環境、示範、語言',quote:'學校用制度與環境托住班級；老師用示範與語言，把它帶進每一天。',rows:[
+    ['本週帶走','三個法定時限：2 小時、24 小時、72 小時；以及自己的班級經營方式。'],
+    ['下週','12/7 依進度表為期末報告，實際安排以課堂通知為準。']
+  ],source:['book']}
+];
+const $ = (id) => document.getElementById(id);
+const slide = $('slide'), dialog = $('contents'), entries = $('entries');
+const num = n => String(n).padStart(2,'0');
+let current = 0;
+const sourceLine = keys => !keys ? '' : `<p class="sources">${keys.map(k => `<span class="src"><span>${sources[k][0]}</span><a href="${sources[k][2]}" target="_blank" rel="noopener noreferrer">${sources[k][1]}</a></span>`).join('')}</p>`;
+function render(n, focus = false) {
+  current = Math.max(0, Math.min(slides.length - 1, n));
+  const d = slides[current];
+  const header = `<p class="section-tag"><span class="index">${d.cover ? '08' : num(d.s + 1)}</span><span>${d.cover ? '班級經營｜第八章' : sections[d.s]}</span></p>
+  <h1>${d.cover ? '學校與教師的<br>整體經營' : d.title}</h1>${d.lead ? `<p class="lead">${d.lead}</p>` : ''}`;
+  const rows = d.rows ? `<div class="rows body">${d.rows.map(([a,b]) => `<div class="row"><strong>${a}</strong><span>${b}</span></div>`).join('')}</div>` : '';
+  const cmp = d.compare ? `<div class="comparison body${d.c3 ? ' c3' : ''}">${d.compare.map(([a,b]) => `<section class="panel"><h2>${a}</h2><p>${b}</p></section>`).join('')}</div>` : '';
+  const tree = d.tree ? `<div class="tree">${d.tree.map(([h,l]) => `<section><h2>${h}</h2><ol>${l.map(x => `<li>${x}</li>`).join('')}</ol></section>`).join('')}</div>` : '';
+  const table = d.table ? `<div class="table-wrap"><table class="table-${d.table.head.length}"><colgroup>${d.table.head.map(() => '<col>').join('')}</colgroup>
+    <thead><tr>${d.table.head.map(a => `<th scope="col">${a}</th>`).join('')}</tr></thead>
+    <tbody>${d.table.rows.map(r => `<tr>${r.map(a => `<td>${a}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const quote = d.quote ? `<blockquote class="quote">${d.quote}</blockquote>` : '';
+  const note = d.note ? `<p class="note">${d.note}</p>` : '';
+  slide.classList.toggle('cover', Boolean(d.cover));
+  slide.innerHTML = `<article class="sheet${d.dense ? ' dense' : ''}">${d.cover ? `<div>${header}${sourceLine(d.source)}</div>` : header + quote + tree + rows + cmp + table + note + sourceLine(d.source)}</article>`;
+  $('count').value = `${num(current + 1)} / ${slides.length}`;
+  $('progress').style.width = `${100*(current+1)/slides.length}%`;
+  $('prev').disabled = current === 0;
+  $('next').disabled = current === slides.length - 1;
+  entries.querySelectorAll('button').forEach((btn,i) => i === current ? btn.setAttribute('aria-current','page') : btn.removeAttribute('aria-current'));
+  if (focus) { slide.focus({preventScroll:true}); window.scrollTo(0,0); }
+}
+sections.forEach((section,s) => {
+  const group = document.createElement('section');
+  group.innerHTML = `<h3>${num(s+1)}　${section}</h3>`;
+  slides.forEach((d,i) => {
+    if (d.s !== s) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = `<span class="entry-num">${num(i+1)}</span><span>${d.title.replace('<br>','')}</span>`;
+    button.onclick = () => {dialog.close(); render(i,true);};
+    group.append(button);
+  });
+  entries.append(group);
+});
+function move(n) { if (n === current || n < 0 || n >= slides.length) return; render(n,true); }
+function projection() {
+  const active = $('player').classList.toggle('presenting');
+  $('projection').textContent = active ? '退出投影模式' : '投影模式';
+  $('projection').setAttribute('aria-pressed', String(active));
+  slide.focus({preventScroll:true});
+}
+$('prev').onclick = () => move(current-1);
+$('next').onclick = () => move(current+1);
+$('outline').onclick = () => {dialog.showModal();};
+$('projection').onclick = projection;
+document.addEventListener('keydown', e => {
+  if (dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.key === 'f' || e.key === 'F' || e.key === 'Escape' && $('player').classList.contains('presenting')) {e.preventDefault(); projection(); return;}
+  if (e.key === ' ' && e.target.closest('a,button,input,textarea,select')) return;
+  const destination = {'ArrowRight':current+1,'PageDown':current+1,' ':current+1,'ArrowLeft':current-1,'PageUp':current-1,'Home':0,'End':slides.length-1}[e.key];
+  if (typeof destination === 'number') {e.preventDefault(); move(destination);}
+});
+render(0);
+</script></body>
+</html>
