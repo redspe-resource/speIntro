@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第八章案例工作坊｜任務單與計時</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2a2e;--mut:#5b676b;--acc:#1f5f5b;--warn:#b4472b;--card:#fff;--line:#d9d5c9}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
+.tabs{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+.tabs button{font:inherit;padding:6px 16px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#timer{padding:20px 32px;max-width:1280px;margin:auto}
+.clock{display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.big{font-size:min(18vw,200px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;color:var(--acc)}
+.big.low{color:var(--warn)}
+.stage h1{margin:0 0 6px;font-size:clamp(26px,4vw,44px)}
+.stage p{margin:0;color:var(--mut);font-size:clamp(16px,2vw,24px)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.ctl button{font:inherit;padding:8px 18px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:6px;cursor:pointer}
+.ctl button.p{background:var(--acc);color:#fff}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 22px;margin:16px 0;font-size:clamp(16px,1.9vw,24px);line-height:1.6}
+.case b{color:var(--acc)}
+.ans{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;display:none}.ans.show{display:block}
+ol.plan{list-style:none;padding:0;margin:20px 0;display:grid;gap:6px}
+ol.plan li{display:grid;grid-template-columns:120px 1fr 60px;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:16px}
+ol.plan li.on{border-color:var(--acc);background:#e7f1ef;font-weight:600}
+ol.plan li.done{color:var(--mut)}
+.sheet{display:none;max-width:800px;margin:auto;padding:20px}
+.page{background:#fff;border:1px solid var(--line);padding:22px 28px;margin-bottom:16px;font-size:14px;line-height:1.6}
+.page h2{margin:0 0 4px;font-size:20px;color:var(--acc)}
+.page h3{margin:14px 0 4px;font-size:15px}
+.page .meta{color:var(--mut);margin-bottom:8px}
+.line{border-bottom:1px solid #999;height:26px}
+.box{border:1px solid #999;min-height:64px;padding:4px 8px;margin:4px 0}
+.row{display:flex;gap:18px;flex-wrap:wrap}
+.sq{display:inline-block;width:12px;height:12px;border:1px solid #333;margin:0 4px -1px 10px}
+.src{color:var(--mut);font-size:12px;margin-top:10px}
+.pbtn{margin:8px 0 16px}.pbtn button{font:inherit;padding:8px 18px;background:var(--acc);color:#fff;border:0;border-radius:6px;cursor:pointer}
+@media print{.tabs,.pbtn{display:none}body{background:#fff}#timer{display:none!important}.sheet{display:block!important;padding:0;max-width:none}.page{border:0;padding:0;margin:0;page-break-after:always;min-height:260mm}}
+@page{size:A4;margin:14mm}
+textarea.box{display:block;width:100%;font:inherit;border:1px solid #999;border-radius:4px;padding:6px 8px;resize:none;overflow:hidden;background:#fffef9}
+input.g{font:inherit;border:0;border-bottom:1px solid #999;background:#fffef9;padding:0 4px;max-width:100%}
+input.cb{width:15px;height:15px;margin:0 4px -2px 12px;accent-color:var(--acc)}
+.page{font-size:15px}
+@media print{textarea.box,input.g{background:#fff}}
+</style></head><body>
+<div class="tabs"><button id="t1">課堂計時（投影）</button><button id="t2" class="on">小組討論單（打字、匯出 PDF）</button></div>
+
+<div id="timer">
+ <div class="clock"><div class="big" id="time">15:00</div>
+ <div class="stage"><h1 id="sn"></h1><p id="sd"></p></div></div>
+ <div class="bar"><i id="bar"></i></div>
+ <div class="ctl"><button class="p" id="go">開始</button><button id="pause">暫停</button><button id="prev">上一段</button><button id="next">下一段</button><button id="plus">+1 分</button><button id="ansb">顯示或隱藏對照答案</button></div>
+ <div class="case" id="caseBox" style="display:none"></div>
+ <ol class="plan" id="plan"></ol>
+</div>
+
+<div class="sheet" id="sheet">
+ <div class="pbtn"><button onclick="save()">匯出成 PDF</button> <span style="color:var(--mut);font-size:14px">直接在欄位內打字與勾選，按鈕後選「另存為 PDF」，再把檔案傳給老師。</span></div>
+<div class="page"><h2>第八章案例工作坊　任務單 1／4</h2><div class="meta">第 <input class="g" size="3"> 組　組員：<input class="g" size="40"></div>
+  <h3>案例一：午休後，走廊上有人跌倒（國小三年級，自編案例）</h3>
+  <p>午休後學生在走廊推擠，A 生跌倒，手肘擦傷。導師送健康中心，護理師建議就醫，家長趕到學校。</p>
+  <h3>討論題</h3><div>1. 這是玩鬧還是鬥毆？你判斷的依據是什麼？</div><div>2. 對家長要先說什麼？</div>
+  <h3>步驟（共 20 分鐘：讀題 3、討論 7、寫信 7、對照 3）</h3>
+  <div>1. 事件類別：<input type="checkbox" class="cb">意外<input type="checkbox" class="cb">暴力與偏差行為<input type="checkbox" class="cb">管教衝突<input type="checkbox" class="cb">兒童少年保護<input type="checkbox" class="cb">其他</div>
+  <div>2. 通報屬性：<input type="checkbox" class="cb">依法規通報<input type="checkbox" class="cb">一般校安<input type="checkbox" class="cb">緊急事件</div>
+  <div>3. 時限：<input type="checkbox" class="cb">2 小時<input type="checkbox" class="cb">24 小時<input type="checkbox" class="cb">72 小時</div>
+  <h3>寫信給老師：本組討論紀錄（約 7 分鐘）</h3>
+  <textarea class="box" style="min-height:110px" placeholder="老師好，我們這組討論的結果是……"></textarea>
+  <h3>討論中，組員有不同意見的地方</h3><textarea class="box" style="min-height:70px" placeholder=""></textarea>
+  <h3>還不確定、想請老師回覆的地方</h3><textarea class="box" style="min-height:50px" placeholder=""></textarea>
+  <div style="text-align:right">第 <input class="g" size="3"> 組　敬上　組員簽名：<input class="g" size="26"></div>
+  <h3>對照後，我們修正了什麼？</h3><textarea class="box" style="min-height:40px" placeholder=""></textarea>
+ </div>
+ <div class="page"><h2>第八章案例工作坊　任務單 2／4</h2><div class="meta">第 <input class="g" size="3"> 組</div>
+  <h3>案例二：群組裡的圖片與下課的取笑（國小五年級，自編案例）</h3>
+  <p>班級群組出現嘲笑 B 生的圖片，同學間的言語取笑已持續兩週，B 生下課後不想進教室。</p>
+  <h3>討論題</h3><div>1. 導師此時應該做什麼，不應該做什麼？</div><div>2. 導師要不要自己先判定是不是霸凌？為什麼？</div>
+  <h3>步驟（共 20 分鐘：讀題 3、討論 7、寫信 7、對照 3）</h3>
+  <div>1. 事件類別：<input type="checkbox" class="cb">意外<input type="checkbox" class="cb">暴力與偏差行為<input type="checkbox" class="cb">管教衝突<input type="checkbox" class="cb">兒童少年保護<input type="checkbox" class="cb">其他</div>
+  <div>2. 通報屬性：<input type="checkbox" class="cb">依法規通報<input type="checkbox" class="cb">一般校安<input type="checkbox" class="cb">緊急事件</div>
+  <div>3. 時限：<input type="checkbox" class="cb">2 小時<input type="checkbox" class="cb">24 小時<input type="checkbox" class="cb">72 小時</div>
+  <h3>寫信給老師：本組討論紀錄（約 7 分鐘）</h3>
+  <textarea class="box" style="min-height:110px" placeholder="老師好，我們這組討論的結果是……"></textarea>
+  <h3>討論中，組員有不同意見的地方</h3><textarea class="box" style="min-height:70px" placeholder=""></textarea>
+  <h3>還不確定、想請老師回覆的地方</h3><textarea class="box" style="min-height:50px" placeholder=""></textarea>
+  <div style="text-align:right">第 <input class="g" size="3"> 組　敬上　組員簽名：<input class="g" size="26"></div>
+  <h3>對照後，我們修正了什麼？</h3><textarea class="box" style="min-height:40px" placeholder=""></textarea>
+ </div>
+ <div class="page"><h2>第八章案例工作坊　任務單 3／4</h2><div class="meta">第 <input class="g" size="3"> 組</div>
+  <h3>案例三：換衣服時，手臂上有瘀青（國小二年級，自編案例）</h3>
+  <p>體育課換衣服時，老師看到 C 生手臂有多處瘀青。C 生說：「不要告訴爸爸。」</p>
+  <h3>討論題</h3><div>1. 通報是誰的責任？要通報給誰？</div><div>2. 老師當下可以怎麼回應 C 生？記錄時要寫哪些？</div>
+  <h3>步驟（共 20 分鐘：讀題 3、討論 7、寫信 7、對照 3）</h3>
+  <div>1. 事件類別：<input type="checkbox" class="cb">意外<input type="checkbox" class="cb">暴力與偏差行為<input type="checkbox" class="cb">管教衝突<input type="checkbox" class="cb">兒童少年保護<input type="checkbox" class="cb">其他</div>
+  <div>2. 通報屬性：<input type="checkbox" class="cb">依法規通報<input type="checkbox" class="cb">一般校安<input type="checkbox" class="cb">緊急事件</div>
+  <div>3. 時限：<input type="checkbox" class="cb">2 小時<input type="checkbox" class="cb">24 小時<input type="checkbox" class="cb">72 小時</div>
+  <h3>寫信給老師：本組討論紀錄（約 7 分鐘）</h3>
+  <textarea class="box" style="min-height:110px" placeholder="老師好，我們這組討論的結果是……"></textarea>
+  <h3>討論中，組員有不同意見的地方</h3><textarea class="box" style="min-height:70px" placeholder=""></textarea>
+  <h3>還不確定、想請老師回覆的地方</h3><textarea class="box" style="min-height:50px" placeholder=""></textarea>
+  <div style="text-align:right">第 <input class="g" size="3"> 組　敬上　組員簽名：<input class="g" size="26"></div>
+  <h3>對照後，我們修正了什麼？</h3><textarea class="box" style="min-height:40px" placeholder=""></textarea>
+ </div>
+ <div class="page"><h2>第八章案例工作坊　任務單 4／4</h2><div class="meta">第 <input class="g" size="3"> 組　（19:35 至 19:55，20 分鐘）</div>
+  <h3>自編一個國小校園情境，供後續工作坊使用</h3>
+  <h3>1. 年級與情境（3 至 5 句）</h3><textarea class="box" style="min-height:110px" placeholder="老師好，我們這組討論的結果是……"></textarea>
+  <h3>2. 我們認為的類別、屬性與時限</h3><textarea class="box" style="min-height:64px" placeholder=""></textarea>
+  <h3>3. 要問同學的兩個討論問題</h3><textarea class="box" style="min-height:64px" placeholder=""></textarea>
+  <h3>4. 我們不確定、想請教授確認的地方</h3><textarea class="box" style="min-height:64px" placeholder=""></textarea>
+  <div class="src">依據：<a href="https://edu.law.moe.gov.tw/LawContent.aspx?id=FL028684">校園安全及災害事件通報作業要點</a>（112/11/30 修正，113/3/8 生效）及其附件一；兒童及少年福利與權益保障法第 53 條；校園霸凌防制準則。個別事件仍須依案情判斷。</div>
+ </div>
+
+</div>
+
+<script>
+const S=[
+{n:'複習：八類、時限、通報線',d:'第 12 至 14 頁：八類事件、2／24／72 小時、四條通報線',m:15},
+{n:'案例一：讀題與討論',d:'讀題 3 分鐘，小組討論 7 分鐘，勾選判斷',m:10,c:0},
+{n:'案例一：寫信與對照',d:'把討論內容寫成信給老師 7 分鐘，投影對照 3 分鐘',m:10,c:0,a:1},
+{n:'案例二：讀題與討論',d:'重點：導師的位置，先通報，不自行判定',m:10,c:1},
+{n:'案例二：寫信與對照',d:'把討論內容寫成信給老師 7 分鐘，投影對照 3 分鐘',m:10,c:1,a:1},
+{n:'休息',d:'10 分鐘',m:10},
+{n:'案例三：讀題與討論',d:'重點：通報是個人義務，記錄所見與學生說的話',m:10,c:2},
+{n:'案例三：寫信與對照',d:'把討論內容寫成信給老師 7 分鐘，投影對照 3 分鐘',m:10,c:2,a:1},
+{n:'各組自編一個校園情境',d:'填任務單第 4 頁，供後續工作坊使用',m:20},
+{n:'收尾：收信與回扣四教',d:'各組把四張任務單交回；本週帶走 2、24、72 小時',m:5}];
+const Q=[["這是玩鬧還是鬥毆？你判斷的依據是什麼？", "對家長要先說什麼？"], ["導師此時應該做什麼，不應該做什麼？", "導師要不要自己先判定是不是霸凌？為什麼？"], ["通報是誰的責任？要通報給誰？", "老師當下可以怎麼回應 C 生？記錄時要寫哪些？"]];
+const C=[
+['案例一：午休後，走廊上有人跌倒（國小三年級，自編）','午休後學生在走廊推擠，A 生跌倒，手肘擦傷。導師送健康中心，護理師建議就醫，家長趕到學校。','對照：意外或暴力與偏差行為（依案情）；一般校安；72 小時，校安通報網。附件一將運動遊戲傷害與一般鬥毆列為一般；若二人以上重傷或媒體關注，改列緊急事件，2 小時。'],
+['案例二：群組裡的圖片與下課的取笑（國小五年級，自編）','班級群組出現嘲笑 B 生的圖片，同學間的言語取笑已持續兩週，B 生下課後不想進教室。','對照：暴力與偏差行為；依法規通報；24 小時，逾時有罰則。導師不自行判定是否成立，先通報並保密當事人與檢舉人身分；視情節另依兒少法向社政單位通報。'],
+['案例三：換衣服時，手臂上有瘀青（國小二年級，自編）','體育課換衣服時，老師看到 C 生手臂有多處瘀青。C 生說：「不要告訴爸爸。」','對照：兒童少年保護；依法規通報；24 小時，向縣（市）主管機關通報，並於校安通報網通報。通報是教育人員個人義務，不自行調查家庭，記錄所見與學生說的話。']];
+let i=0,left=S[0].m*60,run=false,tk=null,showA=false;
+const $=id=>document.getElementById(id);
+const plan=$('plan');
+let t=18*60+10;const fmt=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+S.forEach((s,k)=>{s.t=fmt(t);t+=s.m;s.e=fmt(t);const li=document.createElement('li');li.innerHTML=`<span>${s.t}–${s.e}</span><span>${s.n}</span><span>${s.m} 分</span>`;li.onclick=()=>go(k);plan.appendChild(li)});
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},400)}catch(e){}}
+function draw(){const s=S[i];$('sn').textContent=s.n;$('sd').textContent=s.d+'（'+s.t+'–'+s.e+'）';
+ const m=Math.floor(left/60),sec=left%60;$('time').textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+ $('time').classList.toggle('low',left<=60);$('bar').style.width=(100*(1-left/(s.m*60)))+'%';
+ [...plan.children].forEach((li,k)=>{li.className=k===i?'on':k<i?'done':''});
+ const cb=$('caseBox');if(s.c!==undefined){const c=C[s.c];cb.style.display='block';cb.innerHTML=`<b>${c[0]}</b><br>${c[1]}<div style="margin-top:8px"><b>討論題</b><br>1. ${Q[s.c][0]}<br>2. ${Q[s.c][1]}</div><div class="ans ${(s.a||showA)?'show':''}">${c[2]}</div>`}else cb.style.display='none';
+ document.title=$('time').textContent+' '+s.n}
+function go(k){i=Math.max(0,Math.min(S.length-1,k));left=S[i].m*60;draw()}
+function tick(){if(left>0){left--;if(left===0)beep()}draw()}
+$('go').onclick=()=>{if(!run){run=true;tk=setInterval(tick,1000);$('go').textContent='進行中'}};
+$('pause').onclick=()=>{run=false;clearInterval(tk);$('go').textContent='繼續'};
+$('next').onclick=()=>go(i+1);$('prev').onclick=()=>go(i-1);
+$('plus').onclick=()=>{left+=60;draw()};
+$('ansb').onclick=()=>{showA=!showA;draw()};
+document.addEventListener('keydown',e=>{if(e.target.matches('textarea,input')||$('timer').style.display==='none')return;if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);if(e.key===' '){e.preventDefault();run?$('pause').click():$('go').click()}});
+$('t1').onclick=()=>{$('timer').style.display='';$('sheet').style.display='none';$('t1').className='on';$('t2').className=''};
+$('t2').onclick=()=>{setTimeout(()=>document.querySelectorAll('textarea').forEach(fit),0);$('timer').style.display='none';$('sheet').style.display='block';$('t2').className='on';$('t1').className=''};
+draw();
+const TEACHER=/teacher/.test(location.search);
+function fit(t){t.style.height='auto';t.style.height=Math.max(t.scrollHeight+2,parseInt(t.style.minHeight)||0)+'px'}
+document.querySelectorAll('textarea').forEach(t=>t.addEventListener('input',()=>fit(t)));
+window.addEventListener('beforeprint',()=>document.querySelectorAll('textarea').forEach(fit));
+function save(){const g=document.querySelector('input.g').value.trim();document.title='第八章案例工作坊_'+(g?'第'+g+'組':'小組')+'討論單';window.print()}
+$('t2').click();
+document.querySelectorAll('textarea').forEach(fit);
+</script></body></html>
