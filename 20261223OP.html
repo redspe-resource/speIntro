@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 時代下，專科學生學習輔導</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-outer: #1e293b;
+      --bg-paper: #ffffff;
+      --bg-tint: #f8fafc;
+      --ink-primary: #111827;
+      --ink-secondary: #475569;
+      --accent-navy: #1e3a5f;
+      --accent-teal: #0f766e;
+      --accent-warm: #b45309;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--ink-primary);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Inter", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slide-stage {
+      height: calc(100vh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .slide-frame {
+      width: 100%;
+      max-width: 1180px;
+      height: 100%;
+      max-height: 700px;
+      background: var(--bg-paper);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 44px 56px 32px 56px;
+    }
+
+    @media (max-width: 768px) {
+      .slide-stage {
+        padding: 8px;
+        height: calc(100vh - 56px);
+      }
+      .slide-scroll {
+        padding: 22px 20px;
+      }
+      .slide-frame {
+        border-radius: 10px;
+        max-height: none;
+      }
+    }
+
+    .slide-dark {
+      background: #142438;
+      color: #f8fafc;
+    }
+
+    .slide-fade {
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dyslexia-flip {
+      display: inline-block;
+      transform: scaleX(-1);
+    }
+    .dyslexia-tilt {
+      display: inline-block;
+      transform: rotate(11deg) translateY(2px);
+    }
+    .dyslexia-squeeze {
+      letter-spacing: -0.14em;
+    }
+    .dyslexia-blur {
+      filter: blur(0.6px);
+    }
+
+    .low-vision-card {
+      filter: blur(1.8px) contrast(0.38) brightness(1.18);
+      font-size: 11px;
+      line-height: 1.25;
+      color: #94a3b8;
+      background: #e2e8f0;
+      transition: all 0.3s ease;
+    }
+
+    .high-contrast-card {
+      filter: none;
+      font-size: 17px;
+      line-height: 1.75;
+      color: #ffffff;
+      background: #111827;
+      transition: all 0.3s ease;
+    }
+
+    .slide-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <main class="slide-stage">
+    <section id="slideFrame" class="slide-frame" aria-live="polite">
+      <div class="h-1 w-full bg-slate-200 shrink-0">
+        <div id="progressBar" class="h-full bg-[#1e3a5f] transition-all duration-300" style="width: 5.5%;"></div>
+      </div>
+
+      <div id="slideBody" class="slide-scroll"></div>
+
+      <div id="notesDrawer" class="hidden border-t border-slate-200 bg-amber-50 px-8 py-4 text-sm text-slate-800 shrink-0 max-h-40 overflow-y-auto">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-bold text-amber-900">講者口說備忘</span>
+          <button id="closeNotesBtn" type="button" class="text-xs px-2 py-0.5 rounded bg-amber-200 text-amber-950 hover:bg-amber-300 transition">收合 (N)</button>
+        </div>
+        <p id="notesText" class="leading-relaxed"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="h-[60px] bg-slate-900 border-t border-slate-800 px-4 md:px-8 flex items-center justify-between text-slate-200 select-none">
+    <div class="flex items-center gap-2 md:gap-3 min-w-0">
+      <button id="overviewBtn" type="button" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs md:text-sm font-medium transition" title="投影片總覽 (G)">總覽</button>
+      <button id="notesBtn" type="button" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs md:text-sm font-medium transition" title="講者口說備忘 (N)">講稿</button>
+      <span id="sectionBadge" class="hidden sm:inline-block text-xs text-slate-400 truncate pl-1"></span>
+    </div>
+
+    <div class="flex items-center gap-2 md:gap-4">
+      <button id="prevBtn" type="button" class="px-3.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm font-medium transition" aria-label="上一頁">← 上一頁</button>
+      <span id="slideCounter" class="text-sm font-mono text-slate-300 min-w-[60px] text-center">1 / 19</span>
+      <button id="nextBtn" type="button" class="px-3.5 py-1.5 rounded bg-[#1e3a5f] hover:bg-[#284b7a] disabled:opacity-40 text-white text-sm font-medium transition" aria-label="下一頁">下一頁 →</button>
+    </div>
+
+    <div class="hidden md:flex items-center gap-2 text-xs text-slate-400">
+      <span>← → 翻頁 · N 講稿 · G 總覽</span>
+      <button id="fullscreenBtn" type="button" class="ml-2 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">全螢幕</button>
+    </div>
+  </footer>
+
+  <div id="overviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm p-4 md:p-8 overflow-y-auto">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex items-center justify-between mb-6 text-white">
+        <div>
+          <h2 class="text-xl font-bold">投影片總覽（共 19 頁）</h2>
+          <p class="text-sm text-slate-400 mt-1">點選任一頁面即可跳轉</p>
+        </div>
+        <button id="closeOverviewBtn" type="button" class="px-4 py-2 rounded bg-slate-800 hover:bg-slate-700 text-sm font-medium">關閉 (Esc)</button>
+      </div>
+      <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-6 right-6 z-50 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm shadow-xl border border-slate-700"></div>
+
+  <script>
+    let currentSlide = 0;
+    let notesVisible = false;
+    let activeTimerInterval = null;
+
+    const slideState = {
+      dyslexiaNormal: false,
+      dyslexiaSeconds: 20,
+      asdRevealedCount: 0,
+      idRevealed: false,
+      idQuestionIndex: 0,
+      pdSeconds: 20,
+      sensoryTab: 'hearing',
+      hearingRevealed: false,
+      visionFixed: false,
+      geminiTab: 'ld',
+      promptCompareTab: 'easy',
+      agySkill: 'easy-read'
+    };
+
+    const geminiCases = {
+      ld: {
+        name: '學習障礙（LD）',
+        focus: '減輕專業文本解碼與書面報告負擔',
+        pain: '長篇專業講義與原文名詞閱讀吃力、證照學科讀不完、書面報告組織困難',
+        features: [
+          '拍下專業講義或題庫，直接用語音朗讀幫學生聽懂題意與重點',
+          '讓學生先用口說整理專題想法，再請 Gemini 協助排出報告大綱與草稿',
+          '設定 AI 每次只給一個步驟的提示，陪學生練習計算或證照學科題目'
+        ],
+        prompt: '你是一位專科學校的任課老師。以下是一題專業科目的計算題，請不要直接給答案。請把解題過程拆成 3 個簡單步驟，每次只問學生一個小問題，引導五專學生自己算出答案，語氣務實且給予肯定。'
+      },
+      asd: {
+        name: '自閉症（ASD）',
+        focus: '把課程潛規則轉成明確作業規格',
+        pain: '開放式報告規格模糊引發焦慮、臨時調課或實習變動難適應、分組溝通易起衝突',
+        features: [
+          '把口頭交代的期末報告或實作要求，轉成有明確評分標準的檢核清單',
+          '用 Gems 建立「分組溝通與職場實習對話練習」，讓學生課前先預演',
+          '遇到臨時調課或換教室時，快速產出結構清楚的流程變更通知卡'
+        ],
+        prompt: '請將這段專題報告的繳交說明，改寫成給五專自閉症學生看的步驟檢核表。請避開「整理好、看狀況、不要太隨便」等模糊用語，明確列出檔案格式、必備項目、繳交方式與截止時間。'
+      },
+      id: {
+        name: '智能障礙（ID）',
+        focus: '把抽象專業理論變短、變具體',
+        pain: '專有名詞難理解、實作多步驟工作記憶負荷高、課堂學完進場域難以類化',
+        features: [
+          '把專業概論或安全規範改寫成易讀版本，句子短、用日常白話、條列呈現',
+          '請 AI 用生活或實習場域的具體情境舉例，降低抽象概念的門檻',
+          '設計一次只考一個觀念的是非題或選擇題，反覆練習不催促'
+        ],
+        prompt: '請把下面這段實習工場安全規範改寫成易讀版本，對象是五專或二專智能障礙學生。規則如下：每句不超過 15 個字、換成白話動詞、分成 3 個明確步驟，最後出 2 題是非題確認是否理解。'
+      },
+      pd: {
+        name: '肢體障礙（PD）',
+        focus: '省下抄寫與打字體力，把力氣留給專業思考',
+        pain: '精細動作受限、長時間打字或抄筆記容易疲勞、筆試與報告產出速度受限',
+        features: [
+          '用 Gemini Live 即時語音對話口述實習心得，自動整理成結構化書面草稿',
+          '拍下黑板算式或簡報內容轉成文字，省去耗時又費力的手抄筆記',
+          '讓學生把體力集中在專業判斷、內容修改與專題構思上'
+        ],
+        prompt: '我等等會用語音口述我的校外實習心得，想法可能比較零散。請幫我整理成實習內容、遇到問題與收穫反思三個段落的草稿，保留我原本的意思與語氣，不要幫我編造沒說過的經歷。'
+      },
+      sensory: {
+        name: '感官障礙（視障與聽障）',
+        focus: '補足大教室與實作場域的資訊缺口',
+        pain: '視障難以即時判讀投影圖表與數據；聽障在實作吵雜環境容易漏接重要公告',
+        features: [
+          '視障：上傳課程簡報圖表或統計數據，請 AI 產出結構化的口述重點說明',
+          '聽障：搭配即時語音轉字幕，課後把講課逐字稿整理成條列重點與作業清單',
+          '現場提醒：圖表數字與專業術語，仍需任課老師或資源教室輔導員快速覆核'
+        ],
+        prompt: '請將這張課程統計圖表的內容，轉換成給視障大專學生聽的口述說明。請依序說明：圖表主題、橫軸與縱軸代表什麼、數值最高與最低的項目，以及這張圖最關鍵的結論。'
+      }
+    };
+
+    const agySkillsData = {
+      'easy-read': {
+        cmd: '/easy-read 實習工場安全規範.docx',
+        title: '專業講義易讀改寫技能（/easy-read）',
+        desc: '把「短句規則、白話替換、大字體版型與 2 題檢核」存成固定流程。之後只要丟進專業講義或實習手冊，就直接產出可列印的易讀版本。',
+        output: [
+          '已讀取檔案：實習工場安全規範.docx（820 字）',
+          '套用規則：每句不超過 15 字、拆解複合句、標出關鍵安全動作',
+          '已建立檔案：實習安全規範_易讀版.html（附大字體與朗讀鍵）',
+          '儲存位置：專案資料夾 outputs 目錄下'
+        ]
+      },
+      'social-story': {
+        cmd: '/social-story 情境="專題分組意見不合與分工溝通"',
+        title: '專題與實習溝通腳本技能（/social-story）',
+        desc: '把大專階段常見的職場與分組溝通情境寫進技能裡，輸入狀況即可產出清楚的「情境說明、對方立場、具體回應句型」，供資源教室或導師課前演練。',
+        output: [
+          '對象與情境：五專自閉症學生，期末專題分組討論意見不合',
+          '內容結構：情境描述、同儕常見想法、3 句可直接使用的溝通說法',
+          '句型節錄：「我知道我們對簡報分工有不同想法，我可以負責資料整理，想確認這部分週五前交給你可以嗎？」',
+          '已同步產出 1 頁課前溝通檢核卡'
+        ]
+      },
+      'worksheet': {
+        cmd: '/interactive-quiz 主題="丙級證照學科複習" 對象="學障與智障"',
+        title: '證照學科互動練習網頁技能（/interactive-quiz）',
+        desc: '透過 Antigravity 知識型工作介面，不用寫程式，直接把題庫轉成單頁 HTML 練習檔，在手機或平板點開就能讓學生反覆刷題。',
+        output: [
+          '已建立單頁互動檔案：cert_practice_quiz.html',
+          '畫面設計：加大字體與選項按鈕，減少閱讀跳行與誤觸',
+          '防挫折設計：內建語音報題，答錯時先給觀念提示，不直接跳過',
+          '離線可用：學生雙擊檔案即可在電腦或平板自主複習'
+        ]
+      }
+    };
+
+    const slides = [
+      {
+        section: '開場',
+        title: '封面：AI 時代下，專科學生學習輔導',
+        dark: true,
+        notes: '向東專的老師們打招呼。說明今天這一個小時聚焦在五專、二專與二技的教學現場，不談艱深的技術名詞，我們先一起體驗五種常見特教障別在課堂與實作裡實際卡關的地方，接著看看怎麼用 Gemini 隨手處理，最後再聊怎麼用 Antigravity 搭配技能包，把常用的教材調整流程存起來。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between py-2">
+            <div class="flex items-center justify-between text-xs md:text-sm text-slate-300">
+              <span>國立臺東專科學校 · 專題短講（60 分鐘）</span>
+              <span class="font-mono">2026.12.23</span>
+            </div>
+
+            <div class="my-auto py-8">
+              <h1 class="text-4xl md:text-6xl font-bold tracking-tight leading-tight text-white mb-6">
+                AI 時代下，<br/>專科學生學習輔導
+              </h1>
+              <div class="w-16 h-1 bg-teal-400 mb-6"></div>
+              <p class="text-base md:text-xl text-slate-200 max-w-3xl leading-relaxed font-normal">
+                聚焦五專、二專與二技特殊教育學生（學障、自閉症、智能障礙、肢體障礙、感官障礙），<br class="hidden md:inline"/>
+                從看見現場困難出發，談 Gemini 與 Antigravity（AGY）的務實輔助做法。
+              </p>
+            </div>
+
+            <div class="pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-slate-300">
+              <div>
+                <span class="text-white font-semibold text-base">石庭亦</span>
+                <span class="mx-2 text-slate-500">·</span>
+                <span>臺東縣立新生國中 特教組長</span>
+              </div>
+              <div class="text-xs text-slate-400">按 → 開始簡報 · 按 N 開啟講稿</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '講者介紹',
+        title: '講者介紹：石庭亦',
+        notes: '簡短介紹自己的背景與跨領域經歷。特別點出自己同時經歷過情緒行為障礙合併疑似自閉症者本人、身心障礙者子女、身心障礙者家長，以及特教現場教師四個位置，所以今天談學習輔導，不只是談理論或工具，而是希望幫大家看見當事人真正需要什麼支持。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div class="border-b border-slate-200 pb-4">
+              <div class="text-xs font-semibold text-[#1e3a5f] mb-1">講者介紹</div>
+              <h2 class="text-3xl md:text-4xl font-bold text-slate-900">石庭亦</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto py-6 items-start">
+              <div class="md:col-span-7">
+                <div class="text-xs font-bold text-slate-500 mb-3">學經歷與跨領域資格</div>
+                <ul class="space-y-3 text-base md:text-lg text-slate-800">
+                  <li>· 國立高雄師範大學特殊教育學系博士</li>
+                  <li>· 國立臺東大學兼任教師</li>
+                  <li>· 臺東縣立新生國中特教組長</li>
+                  <li>· 運動部射擊教練 C 級</li>
+                  <li>· 衛福部認證急救救護員 EMT-2</li>
+                  <li>· 臺東縣消防局救護分隊義消隊員</li>
+                </ul>
+              </div>
+
+              <div class="md:col-span-5 p-6 rounded-lg bg-slate-50 border-l-4 border-[#1e3a5f]">
+                <div class="text-xs font-bold text-[#1e3a5f] mb-3">生命經驗與特教現場視角</div>
+                <ul class="space-y-3 text-base md:text-lg font-medium text-slate-900">
+                  <li>· 情緒行為障礙合併疑似自閉症者本人</li>
+                  <li>· 身心障礙者子女</li>
+                  <li>· 身心障礙者家長</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 text-sm text-slate-600">
+              同時走過當事人、子女、家長與特教現場四個位置，今天想從最真實的學習門檻出發，和各位老師交流。
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '開場',
+        title: '今天一小時怎麼走',
+        notes: '先讓老師知道節奏：前 20 分鐘會帶大家做 5 個簡短的現場體驗，先有體感，後面談工具才不會空泛。專科階段課程專業度高、實作與分組報告多，AI 可以幫老師在幾分鐘內把教材門檻降下來，但重點是幫學生跨過去，不是替他交作業。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold tracking-widest text-slate-400 mb-2">今日流程與核心想法</div>
+              <h2 class="text-3xl md:text-4xl font-bold text-slate-900">先看懂學生卡在哪裡，再談怎麼用 AI</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto py-6 items-start">
+              <div class="md:col-span-7 space-y-5">
+                <div class="flex items-baseline gap-4 border-b border-slate-200 pb-4">
+                  <span class="font-mono text-sm font-bold text-[#1e3a5f] w-16 shrink-0">20 分鐘</span>
+                  <div>
+                    <div class="font-bold text-lg text-slate-900">五種障別現場微體驗與解析</div>
+                    <p class="text-sm text-slate-600 mt-0.5">不用道具，直接體會五專、二專與二技學生在專業閱讀、作業指令、實作記憶與感官上的門檻。</p>
+                  </div>
+                </div>
+                <div class="flex items-baseline gap-4 border-b border-slate-200 pb-4">
+                  <span class="font-mono text-sm font-bold text-[#1e3a5f] w-16 shrink-0">20 分鐘</span>
+                  <div>
+                    <div class="font-bold text-lg text-slate-900">Gemini 隨手輔具實作</div>
+                    <p class="text-sm text-slate-600 mt-0.5">免安裝，用拍照、語音與提問三步驟，直接對應五大障別的課堂與報告需求。</p>
+                  </div>
+                </div>
+                <div class="flex items-baseline gap-4 border-b border-slate-200 pb-4">
+                  <span class="font-mono text-sm font-bold text-[#1e3a5f] w-16 shrink-0">12 分鐘</span>
+                  <div>
+                    <div class="font-bold text-lg text-slate-900">進階工具箱：AGY 與 Skills</div>
+                    <p class="text-sm text-slate-600 mt-0.5">把重複的專業講義改寫與證照練習流程存成技能，免寫程式產出互動練習檔。</p>
+                  </div>
+                </div>
+                <div class="flex items-baseline gap-4">
+                  <span class="font-mono text-sm font-bold text-[#1e3a5f] w-16 shrink-0">8 分鐘</span>
+                  <div>
+                    <div class="font-bold text-lg text-slate-900">現場把關與交流</div>
+                    <p class="text-sm text-slate-600 mt-0.5">個資去識別化、權限確認，以及任課老師與資源教室無可取代的陪伴角色。</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="md:col-span-5 bg-slate-50 border-l-4 border-[#1e3a5f] p-6 rounded-r-lg">
+                <div class="text-xs font-bold text-slate-500 mb-3">今天最想分享的一個觀念</div>
+                <p class="text-lg text-slate-800 leading-relaxed font-medium">
+                  專科課程專業度高、進度快，過去幫特殊生調整一份講義或拆步驟，常要花掉老師半天時間；現在 AI 幾分鐘就能把門檻降下來。
+                </p>
+                <p class="text-base text-slate-600 leading-relaxed mt-4">
+                  但我們要守住一條線：AI 是幫學生跨過障礙的鷹架，不是替他把報告寫完的工具。
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '現場微體驗',
+        title: '體驗 1：學習障礙（20 秒錯位閱讀）',
+        notes: '邀請台下老師看著螢幕，按下「開始 20 秒倒數」，請大家試著在 20 秒內讀完這段實習工場安全規範並記住重點。時間到再切換成「正常排版」，問問大家剛剛讀的時候是不是很煩躁、讀完卻不太確定規範寫了什麼？這就是閱讀困難的學生面對密密麻麻專業講義與證照題庫的感受。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <div class="text-xs font-semibold text-amber-800 mb-1">體驗 1 · 學習障礙（閱讀困難）</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">20 秒錯位閱讀挑戰</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="dyslexiaTimerDisplay" class="px-3 py-1.5 rounded bg-slate-900 text-amber-300 font-mono font-bold text-base">${slideState.dyslexiaSeconds}s</span>
+                <button id="dyslexiaStartBtn" type="button" class="px-3.5 py-2 rounded bg-amber-700 hover:bg-amber-600 text-white text-sm font-medium transition">開始 20 秒倒數</button>
+                <button id="dyslexiaToggleBtn" type="button" class="px-3.5 py-2 rounded bg-[#1e3a5f] hover:bg-[#284b7a] text-white text-sm font-medium transition">
+                  ${slideState.dyslexiaNormal ? '切回錯位體驗' : '顯示正常排版'}
+                </button>
+              </div>
+            </div>
+
+            <div class="my-auto py-8 px-6 md:px-10 rounded-lg bg-slate-50 border ${slideState.dyslexiaNormal ? 'border-teal-600' : 'border-slate-300'}">
+              ${slideState.dyslexiaNormal ? `
+                <div class="text-xs font-semibold text-teal-800 mb-3">正常排版（實習工場安全規範節錄）</div>
+                <p class="text-2xl md:text-3xl leading-loose text-slate-900 font-medium">
+                  實習工場內操作機械設備時，操作者須先確認緊急停止開關位置與防護罩是否定位，若發現異常震動或異音，應立即斷電並通報指導教師處理，切勿自行拆卸檢修。
+                </p>
+              ` : `
+                <div class="text-xs font-semibold text-amber-800 mb-3">請在 20 秒內讀完這段實習規範並記住重點：</div>
+                <p class="text-2xl md:text-3xl leading-snug text-slate-900 font-medium select-none">
+                  <span class="dyslexia-squeeze">實<span class="dyslexia-flip">習</span>工場內操<span class="dyslexia-tilt">作</span>機械設<span class="dyslexia-flip">備</span>時，</span>
+                  <span class="dyslexia-blur">操作者須先確<span class="dyslexia-tilt">認</span>緊急停<span class="dyslexia-flip">止</span>開關位<span class="dyslexia-squeeze">置與防護罩是否定</span></span><br/>
+                  <span class="dyslexia-squeeze">位，若發<span class="dyslexia-flip">現</span>異常震<span class="dyslexia-tilt">動</span>或異<span class="dyslexia-flip">音</span>，應立即<span class="dyslexia-blur">斷電並通報指</span></span>
+                  導教<span class="dyslexia-flip">師</span>處理，切<span class="dyslexia-tilt">勿</span>自行<span class="dyslexia-squeeze">拆<span class="dyslexia-flip">卸</span>檢修</span>。
+                </p>
+              `}
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-slate-200 text-sm">
+              <div class="font-semibold text-slate-900">現場提問：剛剛 20 秒內，設備出現異常震動或異音時，規定要做哪兩個動作？</div>
+              <div class="text-slate-600 md:text-right">大部分心力都耗在辨認字形時，大腦幾乎沒有餘力理解專業條文。</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '障別解析',
+        title: '學習障礙（LD）在專科課堂的真實處境',
+        notes: '承接剛剛的體驗。五專、二專與二技的學障生，很多人實作能力不差、平常聊天反應也很快，但一進到長篇專業講義、原文術語、期中期末筆試或證照學科測驗，就會出現明顯落差，最容易被誤認為不用功。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto items-start">
+              <div class="md:col-span-4">
+                <div class="text-xs font-semibold text-amber-800 mb-2">障別解析 1</div>
+                <h2 class="text-3xl font-bold text-slate-900 leading-snug mb-4">學習障礙（LD）</h2>
+                <p class="text-base text-slate-600 leading-relaxed">
+                  智力正常，口語討論與實務操作常有一定水準，但在閱讀解碼、書面組織或計算步驟上出現明顯落差，最容易被誤解成不用功。
+                </p>
+              </div>
+
+              <div class="md:col-span-8 space-y-5 border-l border-slate-200 md:pl-8">
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">專業講義與題庫閱讀吃力</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">認字速度慢、易跳行漏字，遇到專有名詞與原文縮寫更易卡關；期中期末考或證照學科常常讀不完題目。</p>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">書面報告與筆記組織困難</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">口頭報告講得清楚，要寫成千字專題報告或實習心得卻下不了筆；段落容易跳躍、錯別字偏多。</p>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">公式轉換與多步驟計算卡關</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">觀念聽得懂，但在套用公式、單位換算或長篇應用題轉成算式時，容易漏掉中間步驟。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 text-sm text-slate-700">
+              <strong class="text-slate-900">現場觀察訊號：</strong>實作與口頭問答不錯，但紙筆測驗與書面報告落差很大時，通常需要調整的是「閱讀與輸出方式」。
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '現場微體驗',
+        title: '體驗 2：自閉症（作業規格翻譯機）',
+        notes: '請台下老師看螢幕上這句大專課堂常講的交代。如果完全照字面去解讀，哪些詞會讓五專或二技的自閉症學生焦慮到整晚睡不著？按四次按鈕逐一標出四個模糊點。',
+        render: () => {
+          const hints = [
+            { phrase: '整理好', os: '要交 Word 還是 PDF？要附封面、目錄和頁碼嗎？沒有明確規格，不知道怎樣才算整理好。' },
+            { phrase: '看狀況', os: '什麼狀況可以寄、什麼狀況不行？確切截止時間是幾點？寄完還需要印紙本嗎？' },
+            { phrase: '寄給我', os: '要寄到老師的學校信箱、上傳教學平台作業區，還是直接傳到課程群組？' },
+            { phrase: '不要太隨便', os: '這是主觀語氣不是評分標準。字數、字體大小跟參考文獻格式到底怎麼算合格？' }
+          ];
+          const count = slideState.asdRevealedCount;
+          return `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <div class="text-xs font-semibold text-[#1e3a5f] mb-1">體驗 2 · 自閉症（ASD）</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">照字面解讀：這句交代哪裡讓人焦慮？</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="asdRevealBtn" type="button" class="px-4 py-2 rounded bg-[#1e3a5f] hover:bg-[#284b7a] text-white text-sm font-medium transition">
+                  ${count < 4 ? `逐一標出模糊點 (${count}/4)` : '已全部標出'}
+                </button>
+                <button id="asdResetBtn" type="button" class="px-3 py-2 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-medium transition">重設</button>
+              </div>
+            </div>
+
+            <div class="my-6 py-7 px-6 rounded-lg bg-slate-50 border border-slate-200 text-center">
+              <p class="text-2xl md:text-3xl font-bold text-slate-900 leading-relaxed">
+                「下週上課前把專題資料<span class="${count >= 1 ? 'bg-amber-200 px-1.5 rounded' : ''}">整理好</span>，<span class="${count >= 2 ? 'bg-rose-200 px-1.5 rounded' : ''}">看狀況</span><span class="${count >= 3 ? 'bg-teal-200 px-1.5 rounded' : ''}">寄給我</span>，格式<span class="${count >= 4 ? 'bg-sky-200 px-1.5 rounded' : ''}">不要太隨便</span>喔！」
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${hints.map((h, idx) => `
+                <div class="p-3.5 rounded-lg border transition-all ${idx < count ? 'bg-white border-slate-300' : 'bg-slate-50 border-dashed border-slate-200 opacity-50'}">
+                  <div class="text-sm font-bold ${idx < count ? 'text-slate-900' : 'text-slate-400'}">${idx < count ? `${idx + 1}.「${h.phrase}」` : `模糊點 ${idx + 1}`}</div>
+                  ${idx < count ? `<p class="text-sm text-slate-600 mt-1 leading-relaxed">${h.os}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          `;
+        }
+      },
+      {
+        section: '障別解析',
+        title: '自閉症（ASD）在專科課堂的真實處境',
+        notes: '大專與專科階段比國高中多了大量「自由度」：自由選組、開放式期末專題、校外實習，這些對一般生是彈性，對自閉症學生卻往往是最大壓力源。把規格與流程寫清楚，焦慮就會大幅下降。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto items-start">
+              <div class="md:col-span-4">
+                <div class="text-xs font-semibold text-[#1e3a5f] mb-2">障別解析 2</div>
+                <h2 class="text-3xl font-bold text-slate-900 leading-snug mb-4">自閉症（ASD）</h2>
+                <p class="text-base text-slate-600 leading-relaxed">
+                  專科與大學階段充滿「高彈性、沒明講」的默契。把模糊的期待轉成看得見的規格與流程，他們就能穩定投入學習。
+                </p>
+              </div>
+
+              <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6 border-l border-slate-200 md:pl-8">
+                <div>
+                  <h3 class="font-bold text-base text-slate-900 mb-1.5">抽象與隱性要求</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">習慣照字面理解，對反諷、客套話，或沒寫清楚評分標準的報告要求容易反覆確認或卡住。</p>
+                </div>
+                <div>
+                  <h3 class="font-bold text-base text-slate-900 mb-1.5">臨時異動引發焦慮</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">臨時調課、更換實習教室或更改考試形式，若缺乏提前預告，容易引發情緒緊繃甚至缺席。</p>
+                </div>
+                <div>
+                  <h3 class="font-bold text-base text-slate-900 mb-1.5">分組合作與職場人際</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">「自己找人分組」常是最焦慮的時刻；討論分工或進入校外實習時，需要具體的溝通說法。</p>
+                </div>
+                <div>
+                  <h3 class="font-bold text-base text-slate-900 mb-1.5">開放式專題難啟動</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">面對「題目自訂、期末交報告」的大任務不知從何下手，需要拆解成週次進度與檢核點。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 text-sm text-slate-700">
+              <strong class="text-slate-900">輔導原則：</strong>給明確規格、提前預告變動、提供具體溝通句型，自閉症學生的專注與細節優勢就能展現出來。
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '現場微體驗',
+        title: '體驗 3：智能障礙（工作記憶超載）',
+        notes: '進到這頁時先不要按「顯示原句」。直接用一般上課語速一口氣念完這四個指令：「請先把講義翻到第 18 頁流程圖，找出檢核表裡缺少的兩個安全項目，再跟同組同學核對分組表編號，最後把修正後的步驟上傳到教學平台第三週作業區。」念完立刻抽問台下老師。',
+        render: () => {
+          const questions = [
+            '請問剛剛「第二步」要找出幾個安全項目？',
+            '請問最後要上傳到教學平台的「第幾週作業區」？',
+            '請問講義要翻到「第幾頁」？'
+          ];
+          return `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <div class="text-xs font-semibold text-teal-800 mb-1">體驗 3 · 智能障礙（ID）</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">純聽覺連續指令挑戰</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="idNextQBtn" type="button" class="px-3.5 py-2 rounded bg-amber-700 hover:bg-amber-600 text-white text-sm font-medium transition">換一題抽問</button>
+                <button id="idToggleBtn" type="button" class="px-3.5 py-2 rounded bg-[#1e3a5f] hover:bg-[#284b7a] text-white text-sm font-medium transition">
+                  ${slideState.idRevealed ? '隱藏原句' : '顯示剛剛念的指令'}
+                </button>
+              </div>
+            </div>
+
+            <div class="my-auto py-10 px-6 rounded-lg bg-slate-50 border border-slate-200 text-center">
+              ${slideState.idRevealed ? `
+                <div class="text-xs font-semibold text-teal-800 mb-3">剛剛一口氣念出的 4 道連續指令</div>
+                <p class="text-xl md:text-2xl font-bold text-slate-900 leading-relaxed max-w-3xl mx-auto">
+                  1. 把講義翻到<span class="text-rose-700">第 18 頁流程圖</span> →
+                  2. 找出檢核表缺少的<span class="text-rose-700">兩個安全項目</span> →
+                  3. 跟同組同學核對<span class="text-rose-700">分組表編號</span> →
+                  4. 上傳修正步驟到<span class="text-rose-700">教學平台第三週作業區</span>。
+                </p>
+              ` : `
+                <div class="py-4">
+                  <div class="text-2xl md:text-3xl font-bold text-slate-900 mb-3">請先放下筆，專心聽講者念一次指令</div>
+                  <p class="text-sm md:text-base text-slate-500">不看文字、不抄筆記，模擬實作課或講堂上純口頭交代任務的情境。</p>
+                </div>
+              `}
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-slate-200 text-sm">
+              <div class="font-bold text-amber-900 text-base">現場抽問：${questions[slideState.idQuestionIndex]}</div>
+              <div class="text-slate-600">指令太長又夾帶多個專有名詞時，還沒聽完後面，前面就已經洗掉了。</div>
+            </div>
+          </div>
+          `;
+        }
+      },
+      {
+        section: '障別解析',
+        title: '智能障礙（ID）在專科課堂的真實處境',
+        notes: '五專、二專與二技的智能障礙學生多為輕度，能跟著修課與實作，但面對抽象理論、長步驟操作流程與跨場域遷移，需要把資訊降階、視覺化並允許反覆練習。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto items-start">
+              <div class="md:col-span-4">
+                <div class="text-xs font-semibold text-teal-800 mb-2">障別解析 3</div>
+                <h2 class="text-3xl font-bold text-slate-900 leading-snug mb-4">智能障礙（ID）</h2>
+                <p class="text-base text-slate-600 leading-relaxed">
+                  能進入專科就讀的智能障礙學生多具備基本學科與生活能力，卡關常發生在專業理論過度抽象與實作步驟一次給太多。
+                </p>
+              </div>
+
+              <div class="md:col-span-8 space-y-5 border-l border-slate-200 md:pl-8">
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">專業術語與抽象理論難理解</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">大專教科書與簡報常塞滿抽象名詞與長句，需要換成白話短句與具體操作範例才能吸收。</p>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">多步驟實作的工作記憶負荷高</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">一次交代超過三個連續步驟容易漏掉中間環節，配一張看得到的圖文步驟卡會穩定很多。</p>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">情境類化與反覆練習需求高</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">教室裡剛學會的規則，換到實習場域或考卷變換問法就容易卡住，需要無壓力的分層複習。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 text-sm text-slate-700">
+              <strong class="text-slate-900">輔導原則：</strong>降階成易讀短句、搭配具體實作步驟卡、給予反覆練習空間，學生就能穩穩跟上專業技能。
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '現場微體驗',
+        title: '體驗 4：肢體障礙（非慣用手 20 秒抄題）',
+        notes: '請台下老師換非慣用手拿筆，或在手機上只用非慣用手的單指打字，限時 20 秒把這題抄完才能開始計算。20 秒一到問大家抄完了嗎？其實算式腦袋早就列好了，卻整整 20 秒全卡在「把字寫出來」。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <div class="text-xs font-semibold text-rose-800 mb-1">體驗 4 · 肢體障礙（PD）</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">非慣用手 20 秒限時抄題</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="pdTimerDisplay" class="px-3 py-1.5 rounded bg-slate-900 text-rose-300 font-mono font-bold text-base">${slideState.pdSeconds}s</span>
+                <button id="pdStartBtn" type="button" class="px-4 py-2 rounded bg-rose-700 hover:bg-rose-600 text-white text-sm font-medium transition">開始 20 秒倒數</button>
+              </div>
+            </div>
+
+            <div class="my-auto py-8 px-6 md:px-10 rounded-lg bg-slate-50 border border-slate-300">
+              <div class="text-xs font-semibold text-rose-800 mb-3">請換「非慣用手」握筆（或單指打字），工整抄完這題再開始作答：</div>
+              <p class="text-2xl md:text-3xl font-bold text-slate-900 leading-relaxed">
+                「某實習專案需採購 3 組感測器與 2 組控制板共 4,650 元，已知每組控制板比感測器貴 450 元，請問單組感測器價格為多少元？」
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-200 text-sm">
+              <div>
+                <strong class="text-slate-900">現場常見處境：</strong>
+                <span class="text-slate-600">許多肢體障礙大專生認知完全正常，卻受限於精細動作、肌力疲勞，把大量時間與體力耗在抄筆記與打報告上。</span>
+              </div>
+              <div>
+                <strong class="text-rose-900">停下來想一想：</strong>
+                <span class="text-slate-700">這份評量想測的是他的「專業理解」，還是他的「書寫與打字速度」？</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '現場微體驗',
+        title: '體驗 5：感官障礙（聽障與視障雙體驗）',
+        notes: '這頁有兩個分頁。聽障部分：您直接靜音只動嘴型念出卡片裡那句實習課換教室的公告，看台下老師猜對幾個字再揭曉。視障部分：切過去讓大家看 5 秒極低對比又模糊的圖表，再點按鈕開啟高對比與 AI 口述摘要。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <div class="text-xs font-semibold text-sky-800 mb-1">體驗 5 · 感官障礙（聽障與視障）</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">當接收通道受限時</h2>
+              </div>
+              <div class="flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+                <button id="tabHearingBtn" type="button" class="px-3.5 py-1.5 rounded text-sm font-semibold transition ${slideState.sensoryTab === 'hearing' ? 'bg-[#1e3a5f] text-white' : 'text-slate-600'}">聽障：無聲讀唇</button>
+                <button id="tabVisionBtn" type="button" class="px-3.5 py-1.5 rounded text-sm font-semibold transition ${slideState.sensoryTab === 'vision' ? 'bg-[#1e3a5f] text-white' : 'text-slate-600'}">視障：低對比圖表</button>
+              </div>
+            </div>
+
+            ${slideState.sensoryTab === 'hearing' ? `
+              <div class="my-auto py-8 px-6 rounded-lg bg-slate-50 border border-slate-200 flex flex-col items-center text-center">
+                <div class="text-sm font-semibold text-sky-900 mb-4">講者請靜音只動嘴型，念出一句課堂公告，請台下老師猜猜看：</div>
+                <div class="my-3 py-6 px-6 rounded-lg bg-white border border-slate-200 w-full max-w-2xl">
+                  ${slideState.hearingRevealed
+                    ? `<p class="text-2xl md:text-3xl font-bold text-slate-900">「下週三實習課改到綜合大樓三樓教室點名」</p>`
+                    : `<p class="text-lg text-slate-400">原句已隱藏，請先看講者嘴型猜猜看</p>`}
+                </div>
+                <button id="hearingRevealBtn" type="button" class="mt-4 px-4 py-2 rounded bg-[#1e3a5f] hover:bg-[#284b7a] text-white text-sm font-medium transition">
+                  ${slideState.hearingRevealed ? '重新隱藏原句' : '揭曉剛剛說的句子'}
+                </button>
+                <p class="text-sm text-slate-600 mt-5 max-w-xl">大教室回音、實習工場機器聲、或老師轉身寫板書時，聽障學生很容易瞬間漏接重要訊息。</p>
+              </div>
+            ` : `
+              <div class="my-auto grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch py-4">
+                <div class="p-6 rounded-lg border border-slate-300 ${slideState.visionFixed ? 'high-contrast-card' : 'low-vision-card'}">
+                  <div class="font-bold mb-3">115 學年度專科生學習困擾面向模擬</div>
+                  <div class="space-y-2">
+                    <div>專業術語閱讀：52% ████████████████</div>
+                    <div>分組報告溝通：41% ████████████</div>
+                    <div>筆試作答時間：34% ██████████</div>
+                    <div>實作步驟記憶：28% ████████</div>
+                  </div>
+                  <div class="mt-4 opacity-80">資料說明：教學示範用模擬數據</div>
+                </div>
+                <div class="p-6 rounded-lg bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900 mb-3">10 秒挑戰：哪一個面向比例最高？佔多少？</div>
+                    ${slideState.visionFixed ? `
+                      <div class="p-4 rounded bg-white border-l-4 border-teal-700 text-sm text-slate-800 leading-relaxed">
+                        <strong>AI 影像口述摘要：</strong>這張圖表列出四個學習困擾面向，比例最高是專業術語閱讀（52%），其次是分組報告溝通（41%）與筆試作答時間（34%），最低為實作步驟記憶（28%）。
+                      </div>
+                    ` : `
+                      <p class="text-sm text-slate-600 leading-relaxed">大教室投影字體太小、對比太低，或只放圖片卻沒有文字說明時，視障與弱視學生幾乎無法參與當下的課堂討論。</p>
+                    `}
+                  </div>
+                  <button id="visionToggleBtn" type="button" class="mt-5 w-full py-2.5 rounded bg-[#1e3a5f] hover:bg-[#284b7a] text-white text-sm font-medium transition">
+                    ${slideState.visionFixed ? '切回低對比模擬' : '開啟高對比與 AI 口述摘要'}
+                  </button>
+                </div>
+              </div>
+            `}
+
+            <div class="pt-4 border-t border-slate-200 text-sm text-slate-700">
+              <strong class="text-slate-900">感官障礙的關鍵需求：</strong>不要只靠單一感官接收，透過字幕、重點摘要與語音描述，把資訊通道補齊。
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '痛點收斂',
+        title: '五種障別痛點整理：都卡在三個通道',
+        notes: '五個體驗做完，用這張總表收斂。不管障別名稱是什麼，五專、二專與二技學生的學習卡關幾乎都發生在「輸入接收、認知理解、輸出表達」這三個環節，這正好就是 AI 介入最有效的位置。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-400 mb-1">從體驗進入工具</div>
+              <h2 class="text-2xl md:text-3xl font-bold text-slate-900">五種障別的困難，集中在三大學習通道</h2>
+            </div>
+
+            <div class="overflow-x-auto my-auto py-4">
+              <table class="w-full text-left border-collapse text-sm md:text-base">
+                <thead>
+                  <tr class="border-b-2 border-slate-900 text-slate-900">
+                    <th class="py-3 pr-4 font-bold">障別</th>
+                    <th class="py-3 px-4 font-bold">主要卡關通道</th>
+                    <th class="py-3 px-4 font-bold">專科課堂常見困擾</th>
+                    <th class="py-3 pl-4 font-bold">AI 輔助方向</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-700">
+                  <tr>
+                    <td class="py-3 pr-4 font-bold text-slate-900">學習障礙</td>
+                    <td class="py-3 px-4">文本解碼與書面輸出</td>
+                    <td class="py-3 px-4">講義原文讀慢、證照寫不完、報告難組織</td>
+                    <td class="py-3 pl-4 text-[#1e3a5f] font-medium">朗讀報題、口說轉大綱、分步提示</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-bold text-slate-900">自閉症</td>
+                    <td class="py-3 px-4">規格理解與人際溝通</td>
+                    <td class="py-3 px-4">開放式專題焦慮、分組困難、異動難適應</td>
+                    <td class="py-3 pl-4 text-[#1e3a5f] font-medium">條列作業規格、Gems 溝通情境預演</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-bold text-slate-900">智能障礙</td>
+                    <td class="py-3 px-4">抽象理解與工作記憶</td>
+                    <td class="py-3 px-4">專業術語難懂、多步驟實作記不住</td>
+                    <td class="py-3 pl-4 text-[#1e3a5f] font-medium">易讀短句改寫、實作步驟卡、分層複習</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-bold text-slate-900">肢體障礙</td>
+                    <td class="py-3 px-4">書寫操作與體力消耗</td>
+                    <td class="py-3 px-4">精細動作受限、打字抄寫疲勞、速度落後</td>
+                    <td class="py-3 pl-4 text-[#1e3a5f] font-medium">拍照免抄題、Gemini Live 口述整理</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-bold text-slate-900">感官障礙</td>
+                    <td class="py-3 px-4">視覺與聽覺接收通道</td>
+                    <td class="py-3 px-4">投影圖表難判讀、實作環境漏接公告</td>
+                    <td class="py-3 pl-4 text-[#1e3a5f] font-medium">影像口述說明、即時字幕與課後摘要</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 text-sm text-slate-600">
+              接下來分兩層介紹：先看下課就能直接打開來用的 <strong class="text-slate-900">Gemini</strong>，再看能把備課流程存起來的 <strong class="text-slate-900">Antigravity（AGY）與 Skills</strong>。
+            </div>
+          </div>
+        `
+      },
+      {
+        section: 'Gemini 實戰',
+        title: '實戰一：用 Gemini 對應五大障別',
+        notes: '這頁可以直接在台上點選五個分頁帶大家看。特別強調 Gemini 不需要安裝軟體，老師或資源教室輔導員打開瀏覽器與手機就能用；右邊的提問範本都改寫成五專、二專與二技情境，按一下就能複製帶回課堂試用。',
+        render: () => {
+          const item = geminiCases[slideState.geminiTab];
+          const tabs = [
+            { id: 'ld', label: '學習障礙' },
+            { id: 'asd', label: '自閉症' },
+            { id: 'id', label: '智能障礙' },
+            { id: 'pd', label: '肢體障礙' },
+            { id: 'sensory', label: '感官障礙' }
+          ];
+          return `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <div class="text-xs font-semibold text-teal-800 mb-1">第一層工具 · 零安裝隨手用</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Gemini 五大障別輔導做法</h2>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${tabs.map(t => `
+                  <button type="button" data-gemini-tab="${t.id}" class="gemini-tab-btn px-3 py-1.5 rounded text-sm font-medium transition ${slideState.geminiTab === t.id ? 'bg-[#1e3a5f] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${t.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 my-auto py-4 items-start">
+              <div class="md:col-span-7">
+                <div class="text-sm font-semibold text-teal-800 mb-1">${item.focus}</div>
+                <h3 class="text-2xl font-bold text-slate-900 mb-2">${item.name}</h3>
+                <p class="text-sm text-slate-500 mb-5">常見困擾：${item.pain}</p>
+                <ul class="space-y-3 text-base text-slate-800">
+                  ${item.features.map((f, i) => `<li class="flex items-start gap-3"><span class="font-mono text-sm font-bold text-[#1e3a5f] mt-0.5">0${i + 1}</span><span>${f}</span></li>`).join('')}
+                </ul>
+              </div>
+
+              <div class="md:col-span-5 bg-slate-50 border border-slate-200 rounded-lg p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold text-slate-600">現場可以直接貼上的提問句</span>
+                  <button id="copyPromptBtn" type="button" class="px-2.5 py-1 rounded bg-[#1e3a5f] hover:bg-[#284b7a] text-xs text-white transition">複製文字</button>
+                </div>
+                <p class="text-sm leading-relaxed text-slate-800 bg-white p-4 rounded border border-slate-200">${item.prompt}</p>
+                <p class="text-xs text-slate-500 mt-3">使用方式：拍下講義或上傳題庫 PDF，再貼上這段提問即可。</p>
+              </div>
+            </div>
+          </div>
+          `;
+        }
+      },
+      {
+        section: 'Gemini 實戰',
+        title: '一份專業講義，三種調整方式',
+        notes: '這頁直接延用前面體驗 1 的實習工場安全規範，讓老師前後呼應！交代三個要素：對象（去識別化）、調整方式、不直接給答案。點選右側三個按鈕，現場看同一段條文怎麼瞬間轉成三種版本。',
+        render: () => {
+          const outputs = {
+            easy: {
+              title: '易讀短句版（適合智能障礙與閱讀困難）',
+              body: '1. 開機前，先找「緊急停止按鈕」在哪裡，並確認防護罩有蓋好。<br/>2. 機器如果發出怪聲音或劇烈震動，馬上關電源。<br/>3. 立刻通知老師處理，絕對不要自己拆開修理。<br/><br/><strong>確認小題：</strong>機器有異音時，可以先自己拆開檢查嗎？（可以 · 不可以）'
+            },
+            checklist: {
+              title: '實作步驟檢核表（適合自閉症）',
+              body: '☐ 開機前確認：找到緊急停止開關位置。<br/>☐ 開機前確認：檢查防護罩已確實扣緊。<br/>☐ 異常處理（有震動或異音）：第一步按斷電，第二步舉手通報指導教師。<br/><br/>禁止事項：不可自行拿工具拆卸設備。'
+            },
+            socratic: {
+              title: '只給提示、不給答案（適合學障與證照複習）',
+              body: '「你已經記得操作前要先檢查防護罩了，很好。接下來看第二段：如果機器運轉到一半突然發出異常震動，在通知老師之前，最優先要做的動作是哪兩個字？可以試著找出來嗎？」'
+            }
+          };
+          const cur = outputs[slideState.promptCompareTab];
+          return `
+          <div class="h-full flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-teal-800 mb-1">提問結構</div>
+              <h2 class="text-2xl md:text-3xl font-bold text-slate-900">交代三件事，一份講義就能變成三種版本</h2>
+            </div>
+
+            <div class="flex flex-wrap gap-6 py-3 border-b border-slate-200 text-sm">
+              <div><strong class="text-[#1e3a5f]">1. 說明對象：</strong>學制與學習需求（去識別化）</div>
+              <div><strong class="text-[#1e3a5f]">2. 指定調整：</strong>易讀短句、檢核清單或情境範例</div>
+              <div><strong class="text-rose-800">3. 劃清邊界：</strong>明確要求只給提示，不直接給答案</div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto py-4">
+              <div class="md:col-span-5 p-5 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-xs font-bold text-slate-500 mb-2">原始實習安全規範條文</div>
+                <p class="text-base leading-relaxed text-slate-700">
+                  「實習工場內操作機械設備時，操作者須先確認緊急停止開關位置與防護罩是否定位，若發現異常震動或異音，應立即斷電並通報指導教師處理，切勿自行拆卸檢修。」
+                </p>
+              </div>
+              <div class="md:col-span-7 p-5 rounded-lg bg-white border-2 border-[#1e3a5f] flex flex-col">
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <button type="button" data-compare-tab="easy" class="compare-tab-btn px-3 py-1 rounded text-xs font-semibold ${slideState.promptCompareTab === 'easy' ? 'bg-[#1e3a5f] text-white' : 'bg-slate-100 text-slate-700'}">易讀短句版</button>
+                  <button type="button" data-compare-tab="checklist" class="compare-tab-btn px-3 py-1 rounded text-xs font-semibold ${slideState.promptCompareTab === 'checklist' ? 'bg-[#1e3a5f] text-white' : 'bg-slate-100 text-slate-700'}">實作檢核表</button>
+                  <button type="button" data-compare-tab="socratic" class="compare-tab-btn px-3 py-1 rounded text-xs font-semibold ${slideState.promptCompareTab === 'socratic' ? 'bg-[#1e3a5f] text-white' : 'bg-slate-100 text-slate-700'}">防代寫引導</button>
+                </div>
+                <div class="text-xs font-bold text-teal-800 mb-2">${cur.title}</div>
+                <div class="text-sm md:text-base leading-relaxed text-slate-800">${cur.body}</div>
+              </div>
+            </div>
+          </div>
+          `;
+        }
+      },
+      {
+        section: 'AGY 與 Skills',
+        title: '進階做法：Antigravity（AGY）與 Skills',
+        notes: '這裡從「單次聊天」推進到「工作流程」。問老師：如果每學期都要幫幾位資源教室學生改專業講義、做證照練習題，每次進聊天室重打長篇規則會不會很累？介紹 Google Antigravity（AGY）：它有給非工程師用的知識型工作介面，個人帳號免費就能用，而且可以把最滿意的調整步驟存成一個技能（Skill），下次直接呼叫就好。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-[#1e3a5f] mb-1">第二層工具 · 把重複工作存成按鈕</div>
+              <h2 class="text-2xl md:text-3xl font-bold text-slate-900">不想每次重打指令？交給 Antigravity（AGY）與 Skills</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto py-6">
+              <div class="border-t-2 border-slate-300 pt-5">
+                <div class="text-xs font-bold text-slate-500 mb-2">一般對話介面（Gemini）</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-3">適合即時互動與現場輔導</h3>
+                <ul class="space-y-2.5 text-sm md:text-base text-slate-600 leading-relaxed">
+                  <li>· 打開網頁或手機就能拍照問答、語音口述。</li>
+                  <li>· 缺點是開新對話常要重講一次規則，最後仍需老師手動複製排版成講義或考卷。</li>
+                </ul>
+              </div>
+
+              <div class="border-t-2 border-[#1e3a5f] pt-5">
+                <div class="text-xs font-bold text-[#1e3a5f] mb-2">Google Antigravity（AGY）搭配 Skills</div>
+                <h3 class="text-xl font-bold text-slate-900 mb-3">適合批次備課與產出可用成品</h3>
+                <ul class="space-y-2.5 text-sm md:text-base text-slate-700 leading-relaxed">
+                  <li>· 個人帳號免費即可使用，內建給非工程師的「知識型工作」介面。</li>
+                  <li>· <strong>Skills（技能包）：</strong>把教材調整規則寫進固定檔案，之後輸入斜線指令就能重複呼叫。</li>
+                  <li>· 可在指定資料夾裡直接讀檔、改寫，甚至免寫程式做出單頁互動練習網頁。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 text-sm text-slate-700">
+              簡單比喻：開新聊天室像每次從頭教一位新助教；建好 <strong>Skills</strong> 則是把您的教學調整流程存下來，需要時直接照標準執行。
+            </div>
+          </div>
+        `
+      },
+      {
+        section: 'AGY 與 Skills',
+        title: 'AGY 專科特教工具箱實例預覽',
+        notes: '現場點選這三個技能按鈕給老師看「輸入一個斜線指令，直接產出成品」的樣子。特別強調第三個：老師不需要懂程式碼，就可以把丙級證照題庫轉成一個大字體、附語音報題的單頁練習網頁，讓五專或二技學生在手機上反覆複習。',
+        render: () => {
+          const sk = agySkillsData[slideState.agySkill];
+          return `
+          <div class="h-full flex flex-col justify-between">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <div class="text-xs font-semibold text-[#1e3a5f] mb-1">現場想像</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">把教材調整流程封裝成斜線技能</h2>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-agy-skill="easy-read" class="agy-skill-btn px-3 py-1.5 rounded text-sm font-medium transition ${slideState.agySkill === 'easy-read' ? 'bg-[#1e3a5f] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">/easy-read</button>
+                <button type="button" data-agy-skill="social-story" class="agy-skill-btn px-3 py-1.5 rounded text-sm font-medium transition ${slideState.agySkill === 'social-story' ? 'bg-[#1e3a5f] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">/social-story</button>
+                <button type="button" data-agy-skill="worksheet" class="agy-skill-btn px-3 py-1.5 rounded text-sm font-medium transition ${slideState.agySkill === 'worksheet' ? 'bg-[#1e3a5f] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">/interactive-quiz</button>
+              </div>
+            </div>
+
+            <div class="my-auto py-4">
+              <div class="rounded-lg bg-slate-900 text-slate-100 p-6">
+                <div class="text-xs text-slate-400 font-mono mb-3">Antigravity 知識型工作區模擬</div>
+                <div class="font-mono text-sm md:text-base text-amber-300 bg-slate-800 px-4 py-2.5 rounded mb-4">
+                  &gt; ${sk.cmd}
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1.5">${sk.title}</h3>
+                <p class="text-sm text-slate-300 mb-4 leading-relaxed">${sk.desc}</p>
+                <div class="space-y-2 font-mono text-xs md:text-sm text-teal-200 bg-slate-950/70 p-4 rounded border border-slate-800">
+                  ${sk.output.map(line => `<div>· ${line}</div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+          `;
+        }
+      },
+      {
+        section: '現場把關',
+        title: '在專科現場使用 AI 的三條界線',
+        notes: '大專特教與資源教室資料非常敏感，這三條線一定要講清楚。第一是去識別化，絕不丟學生姓名、學號、鑑定證明或個別化支持計畫（ISP）原文；第二是操作 AGY 時，新手維持預設 Default 權限模式，每次跳出詢問視窗要看清楚再點允許；第三則是專業內容查核與防止報告代寫。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-rose-800 mb-1">安全與倫理</div>
+              <h2 class="text-2xl md:text-3xl font-bold text-slate-900">帶進課堂前，先守住這三條界線</h2>
+            </div>
+
+            <div class="space-y-6 my-auto py-4">
+              <div class="flex items-start gap-5 border-b border-slate-200 pb-5">
+                <span class="font-mono text-lg font-bold text-rose-800 w-8 shrink-0">01</span>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">學生個資全面去識別化</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">絕不把學生的真實姓名、學號、系科班級、鑑定證明或個別化支持計畫（ISP）原文上傳至雲端 AI。一律改用「五專二年級、有閱讀困難的學生」來描述需求。</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-5 border-b border-slate-200 pb-5">
+                <span class="font-mono text-lg font-bold text-amber-800 w-8 shrink-0">02</span>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">使用 AGY 時留意資料夾範圍與權限詢問</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">建立專用的空資料夾當工作區，新手維持預設的 Default 模式。每次跳出存取檔案或執行指令的詢問視窗，要看清楚再點允許，不要習慣性一路按確認。</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-5">
+                <span class="font-mono text-lg font-bold text-[#1e3a5f] w-8 shrink-0">03</span>
+                <div>
+                  <h3 class="font-bold text-lg text-slate-900 mb-1">老師把關專業正確性，不讓 AI 取代學習</h3>
+                  <p class="text-sm md:text-base text-slate-600 leading-relaxed">AI 生成的專業公式、法規條文與圖片說明偶爾會出錯，給學生前先快速確認；引導學生用它來整理草稿與練習，而不是直接交差。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '總結',
+        title: 'AI 幫我們省下力氣，老師留住真正的專業',
+        notes: '收尾回到大專教學與輔導現場。AI 可以很有耐心地改寫十遍專業講義、出二十題證照模擬題，但它永遠看不出學生今天躲在最後一排是因為分組被排擠，也無法判斷什麼時候該把提示收起來，讓他準備好獨自走進實習職場。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-400 mb-1">回到現場</div>
+              <h2 class="text-2xl md:text-3xl font-bold text-slate-900">工具能分擔的事，與老師無可取代的事</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto py-6">
+              <div class="p-6 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="text-xs font-bold text-slate-500 mb-3">可以放心交給 AI 分擔</div>
+                <ul class="space-y-3 text-base text-slate-700">
+                  <li>· 快速把專業講義改寫成易讀短句與實作檢核表</li>
+                  <li>· 跨感官轉換：朗讀、字幕、口述圖表與整理摘要</li>
+                  <li>· 透過 AGY 與 Skills 重複產出差異化教材與題庫</li>
+                  <li>· 不厭其煩地陪學生反覆練習基礎觀念與步驟</li>
+                </ul>
+              </div>
+
+              <div class="p-6 rounded-lg bg-[#142438] text-white">
+                <div class="text-xs font-bold text-teal-300 mb-3">只有站在學生旁邊的老師做得到</div>
+                <ul class="space-y-3 text-base text-slate-100">
+                  <li>· 建立安全感與願意求助的師生信任關係</li>
+                  <li>· 覺察學生在分組、實習或挫折時的真實情緒</li>
+                  <li>· 與資源教室協作，在學生願意嘗試時給予肯定</li>
+                  <li>· 專業判斷：什麼時候該把提示收起來，讓他獨立銜接職場</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 text-base text-slate-800 font-medium">
+              AI 可以很有耐心地把專業講義改寫十遍，但學生今天願不願意開口求助，還是要靠站在他旁邊的老師。
+            </div>
+          </div>
+        `
+      },
+      {
+        section: '交流與提問',
+        title: '回去可以試試看的三件事 · Q&A',
+        dark: true,
+        notes: '留最後 5 分鐘開放東專的老師提問，或者直接請現場老師丟一個他們在五專、二專或二技課堂上遇到的學生學習困難，我們一起討論怎麼用 Gemini 或 AGY 處理。',
+        render: () => `
+          <div class="h-full flex flex-col justify-between py-2">
+            <div>
+              <div class="text-xs font-semibold text-teal-300 mb-2">延伸嘗試與交流</div>
+              <h2 class="text-3xl md:text-4xl font-bold text-white">今天回去就能試試看的三件事</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-auto py-8">
+              <div class="border-t border-white/25 pt-4">
+                <div class="font-mono text-xs text-teal-300 mb-2">01 · 今天下午</div>
+                <div class="font-bold text-lg text-white mb-2">找一段專業講義改寫看看</div>
+                <p class="text-sm text-slate-300 leading-relaxed">打開 Gemini，貼一段學生常卡關的講義或作業要求，試著加上「對象、調整方式、不給答案」三個條件。</p>
+              </div>
+              <div class="border-t border-white/25 pt-4">
+                <div class="font-mono text-xs text-teal-300 mb-2">02 · 這週內</div>
+                <div class="font-bold text-lg text-white mb-2">存一個常用的 Gem</div>
+                <p class="text-sm text-slate-300 leading-relaxed">把您最常重複交代的專題規格格式或防代寫引導規則存起來，之後直接貼上課程資料就能用。</p>
+              </div>
+              <div class="border-t border-white/25 pt-4">
+                <div class="font-mono text-xs text-teal-300 mb-2">03 · 有空試玩</div>
+                <div class="font-bold text-lg text-white mb-2">體驗 AGY 知識型工作區</div>
+                <p class="text-sm text-slate-300 leading-relaxed">試著請 Antigravity 把幾題證照題庫做成單頁互動練習網頁，感受不用寫程式就能客製輔具的便利。</p>
+              </div>
+            </div>
+
+            <div class="pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="text-lg font-semibold text-white">感謝聆聽，歡迎提問或分享您課堂上遇到的案例</div>
+              <div class="text-sm text-slate-300">石庭亦 · 臺東縣立新生國中 特教組長</div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const slideFrame = document.getElementById('slideFrame');
+    const slideBody = document.getElementById('slideBody');
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const sectionBadge = document.getElementById('sectionBadge');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesText = document.getElementById('notesText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const overviewBtn = document.getElementById('overviewBtn');
+    const overviewModal = document.getElementById('overviewModal');
+    const overviewGrid = document.getElementById('overviewGrid');
+    const closeOverviewBtn = document.getElementById('closeOverviewBtn');
+    const notesBtn = document.getElementById('notesBtn');
+    const closeNotesBtn = document.getElementById('closeNotesBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const toastEl = document.getElementById('toast');
+
+    function clearActiveTimer() {
+      if (activeTimerInterval) {
+        clearInterval(activeTimerInterval);
+        activeTimerInterval = null;
+      }
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2200);
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('已複製提問文字到剪貼簿');
+        }).catch(() => {
+          fallbackExecCopy(text);
+        });
+      } else {
+        fallbackExecCopy(text);
+      }
+    }
+
+    function fallbackExecCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製提問文字到剪貼簿');
+      } catch (e) {
+        showToast('請手動選取文字複製');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function bindSlideEvents() {
+
+      const dyslexiaToggleBtn = document.getElementById('dyslexiaToggleBtn');
+      if (dyslexiaToggleBtn) {
+        dyslexiaToggleBtn.addEventListener('click', () => {
+          clearActiveTimer();
+          slideState.dyslexiaNormal = !slideState.dyslexiaNormal;
+          renderSlide();
+        });
+      }
+      const dyslexiaStartBtn = document.getElementById('dyslexiaStartBtn');
+      if (dyslexiaStartBtn) {
+        dyslexiaStartBtn.addEventListener('click', () => {
+          clearActiveTimer();
+          slideState.dyslexiaNormal = false;
+          slideState.dyslexiaSeconds = 20;
+          renderSlide();
+          activeTimerInterval = setInterval(() => {
+            slideState.dyslexiaSeconds -= 1;
+            const disp = document.getElementById('dyslexiaTimerDisplay');
+            if (disp) disp.textContent = `${slideState.dyslexiaSeconds}s`;
+            if (slideState.dyslexiaSeconds <= 0) {
+              clearActiveTimer();
+              showToast('20 秒到，剛剛讀得完嗎？試著回答下方的問題。');
+            }
+          }, 1000);
+        });
+      }
+
+      const asdRevealBtn = document.getElementById('asdRevealBtn');
+      if (asdRevealBtn) {
+        asdRevealBtn.addEventListener('click', () => {
+          if (slideState.asdRevealedCount < 4) {
+            slideState.asdRevealedCount += 1;
+            renderSlide();
+          }
+        });
+      }
+      const asdResetBtn = document.getElementById('asdResetBtn');
+      if (asdResetBtn) {
+        asdResetBtn.addEventListener('click', () => {
+          slideState.asdRevealedCount = 0;
+          renderSlide();
+        });
+      }
+
+      const idToggleBtn = document.getElementById('idToggleBtn');
+      if (idToggleBtn) {
+        idToggleBtn.addEventListener('click', () => {
+          slideState.idRevealed = !slideState.idRevealed;
+          renderSlide();
+        });
+      }
+      const idNextQBtn = document.getElementById('idNextQBtn');
+      if (idNextQBtn) {
+        idNextQBtn.addEventListener('click', () => {
+          slideState.idQuestionIndex = (slideState.idQuestionIndex + 1) % 3;
+          renderSlide();
+        });
+      }
+
+      const pdStartBtn = document.getElementById('pdStartBtn');
+      if (pdStartBtn) {
+        pdStartBtn.addEventListener('click', () => {
+          clearActiveTimer();
+          slideState.pdSeconds = 20;
+          const disp = document.getElementById('pdTimerDisplay');
+          if (disp) disp.textContent = '20s';
+          activeTimerInterval = setInterval(() => {
+            slideState.pdSeconds -= 1;
+            const d = document.getElementById('pdTimerDisplay');
+            if (d) d.textContent = `${slideState.pdSeconds}s`;
+            if (slideState.pdSeconds <= 0) {
+              clearActiveTimer();
+              showToast('20 秒到，題目抄完了嗎？其實算式早就想好了。');
+            }
+          }, 1000);
+        });
+      }
+
+      const tabHearingBtn = document.getElementById('tabHearingBtn');
+      if (tabHearingBtn) {
+        tabHearingBtn.addEventListener('click', () => {
+          slideState.sensoryTab = 'hearing';
+          renderSlide();
+        });
+      }
+      const tabVisionBtn = document.getElementById('tabVisionBtn');
+      if (tabVisionBtn) {
+        tabVisionBtn.addEventListener('click', () => {
+          slideState.sensoryTab = 'vision';
+          renderSlide();
+        });
+      }
+      const hearingRevealBtn = document.getElementById('hearingRevealBtn');
+      if (hearingRevealBtn) {
+        hearingRevealBtn.addEventListener('click', () => {
+          slideState.hearingRevealed = !slideState.hearingRevealed;
+          renderSlide();
+        });
+      }
+      const visionToggleBtn = document.getElementById('visionToggleBtn');
+      if (visionToggleBtn) {
+        visionToggleBtn.addEventListener('click', () => {
+          slideState.visionFixed = !slideState.visionFixed;
+          renderSlide();
+        });
+      }
+
+      document.querySelectorAll('.gemini-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          slideState.geminiTab = btn.getAttribute('data-gemini-tab');
+          renderSlide();
+        });
+      });
+      const copyPromptBtn = document.getElementById('copyPromptBtn');
+      if (copyPromptBtn) {
+        copyPromptBtn.addEventListener('click', () => {
+          copyTextFallback(geminiCases[slideState.geminiTab].prompt);
+        });
+      }
+
+      document.querySelectorAll('.compare-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          slideState.promptCompareTab = btn.getAttribute('data-compare-tab');
+          renderSlide();
+        });
+      });
+
+      document.querySelectorAll('.agy-skill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          slideState.agySkill = btn.getAttribute('data-agy-skill');
+          renderSlide();
+        });
+      });
+    }
+
+    function renderSlide() {
+      const s = slides[currentSlide];
+      slideFrame.classList.toggle('slide-dark', Boolean(s.dark));
+      slideBody.innerHTML = `<div class="h-full slide-fade">${s.render()}</div>`;
+      slideBody.scrollTop = 0;
+
+      const pct = ((currentSlide + 1) / slides.length) * 100;
+      progressBar.style.width = `${pct}%`;
+      slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+      sectionBadge.textContent = s.section;
+      notesText.textContent = s.notes;
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+
+      bindSlideEvents();
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      clearActiveTimer();
+      currentSlide = index;
+      renderSlide();
+    }
+
+    function renderOverview() {
+      overviewGrid.innerHTML = slides.map((s, idx) => `
+        <button type="button" data-goto="${idx}" class="overview-card text-left p-4 rounded-lg border transition ${idx === currentSlide ? 'bg-[#1e3a5f] border-teal-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500'}">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-mono text-teal-300 font-bold">#${idx + 1}</span>
+            <span class="text-slate-400">${s.section}</span>
+          </div>
+          <div class="font-bold text-sm leading-snug mb-1.5">${s.title}</div>
+          <div class="text-xs text-slate-400 line-clamp-2">${s.notes}</div>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.overview-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const target = Number(card.getAttribute('data-goto'));
+          overviewModal.classList.add('hidden');
+          goToSlide(target);
+        });
+      });
+    }
+
+    function toggleNotes() {
+      notesVisible = !notesVisible;
+      notesDrawer.classList.toggle('hidden', !notesVisible);
+      notesBtn.classList.toggle('bg-amber-700', notesVisible);
+      notesBtn.classList.toggle('text-white', notesVisible);
+      notesBtn.classList.toggle('bg-slate-800', !notesVisible);
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+    notesBtn.addEventListener('click', toggleNotes);
+    closeNotesBtn.addEventListener('click', toggleNotes);
+
+    overviewBtn.addEventListener('click', () => {
+      renderOverview();
+      overviewModal.classList.remove('hidden');
+    });
+    closeOverviewBtn.addEventListener('click', () => {
+      overviewModal.classList.add('hidden');
+    });
+
+    fullscreenBtn.addEventListener('click', () => {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (e) {
+        showToast('請使用瀏覽器的全螢幕快捷鍵（F11）');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overviewModal.classList.contains('hidden')) {
+        overviewModal.classList.add('hidden');
+        return;
+      }
+      if (!overviewModal.classList.contains('hidden')) return;
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      } else if (e.key === 'n' || e.key === 'N') {
+        toggleNotes();
+      } else if (e.key === 'g' || e.key === 'G') {
+        renderOverview();
+        overviewModal.classList.remove('hidden');
+      }
+    });
+
+    renderSlide();
+  </script>
+</body>
+</html>
